@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BULK } from './lib/sand/cpu.ts';
 import { GRAPHS } from './lib/maze.ts';
+import { RECURSIONS } from './lib/recursion.ts';
+import { STRUCTURES } from './lib/structures.ts';
+import { OPTIMIZES, STRINGS } from './lib/tables.ts';
 import { SEARCHES } from './lib/search.ts';
 import { SORTS } from './lib/sorts.ts';
 import Home from './ui/Home.tsx';
@@ -9,6 +12,8 @@ import SortPage from './ui/SortPage.tsx';
 const SandPage = lazy(() => import('./ui/SandPage.tsx'));
 const GraphPage = lazy(() => import('./ui/GraphPage.tsx'));
 const SearchPage = lazy(() => import('./ui/SearchPage.tsx'));
+const ScenePage = lazy(() => import('./ui/ScenePage.tsx'));
+const SCENES = { data: STRUCTURES, recursion: RECURSIONS, optimize: OPTIMIZES, string: STRINGS };
 const NAME = '스피키 알고리즘 대백과';
 
 function route(hash: string): { title: string; page: ReactNode } {
@@ -20,6 +25,8 @@ function route(hash: string): { title: string; page: ReactNode } {
   if (hall === 'graph' && graph) return { title: graph.name, page: <GraphPage key={id} id={id} /> };
   const search = SEARCHES.find(s => s.id === id);
   if (hall === 'search' && search) return { title: search.name, page: <SearchPage key={id} id={id} /> };
+  const scenes = SCENES[hall as keyof typeof SCENES], scene = scenes?.find(s => s.id === id);
+  if (scene) return { title: scene.name, page: <ScenePage key={hash} hall={hall} scene={scene} scenes={scenes} /> };
   return { title: '', page: <Home /> };
 }
 
