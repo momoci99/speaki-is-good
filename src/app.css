@@ -154,3 +154,28 @@ progress::-moz-progress-bar { background: var(--cheek-deep); }
 }
 @media (max-width: 600px) { .wrap { width: calc(100% - 28px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* 그래프관 */
+.paintable { cursor: crosshair; touch-action: none; }
+.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 8px; }
+.tools .btn { padding-inline: 4px; font-size: 16px; }
+.versus { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+.versus th, .versus td { padding: 6px 10px; text-align: right; border-bottom: 1.5px solid var(--mint-deep); font-weight: 400; }
+.versus th:first-child { text-align: left; }
+.versus thead th { color: var(--ink-soft); }
+.versus .on > * { background: var(--paper); font-weight: 600; }
+
+/* 탐색관 */
+.beds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 3%; margin: 0; list-style: none; background: #e9dcc3; aspect-ratio: 1 / .96; }
+.bed { position: relative; display: grid; place-items: center; overflow: hidden; border: 2.5px solid var(--ink); border-radius: 14px;
+  background: linear-gradient(var(--paper) 0 26%, var(--ink) 26% 28%, transparent 28%), radial-gradient(circle at 50% 50%, #ffd3d3 22%, transparent 24%) 0 0 / 18px 18px, var(--cheek); transition: opacity .25s, transform .2s; }
+.bed:nth-child(3n+1) { background-color: #b9cdea; }
+.bed:nth-child(3n+2) { background-color: #f0c987; }
+.bed.open { background: var(--paper); }
+.bed.out { opacity: .32; }
+.bed.at { transform: scale(1.08); box-shadow: 0 0 0 4px var(--cheek-deep); z-index: 1; }
+.bed img { position: absolute; width: 128%; max-width: none; top: 6%; left: -22%; }
+.bed b { position: absolute; bottom: 0; right: 0; left: 0; padding: 1px 0; text-align: center; background: var(--paper); border-top: 2px solid var(--ink); font: 15px/1.3 var(--display); }
+.bed span { font-size: 13px; text-align: center; }
+input[type=number] { min-height: 40px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); }
+@media (max-width: 480px) { .bed b { font-size: 12px; } .bed { border-radius: 9px; } }

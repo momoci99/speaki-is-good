@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BULK } from './lib/sand/cpu.ts';
+import { GRAPHS } from './lib/maze.ts';
+import { SEARCHES } from './lib/search.ts';
 import { SORTS } from './lib/sorts.ts';
 import Home from './ui/Home.tsx';
 import SortPage from './ui/SortPage.tsx';
 
 const SandPage = lazy(() => import('./ui/SandPage.tsx'));
+const GraphPage = lazy(() => import('./ui/GraphPage.tsx'));
+const SearchPage = lazy(() => import('./ui/SearchPage.tsx'));
 const NAME = '스피키 알고리즘 대백과';
 
 function route(hash: string): { title: string; page: ReactNode } {
@@ -12,6 +16,10 @@ function route(hash: string): { title: string; page: ReactNode } {
   const sort = SORTS.find(s => s.id === id);
   if (hall === 'sort' && sort) return { title: sort.name, page: <SortPage key={id} sort={sort} /> };
   if (hall === 'sand' && (id === 'gpu' || BULK[id])) return { title: '모래 스피키', page: <SandPage key={id} id={id} /> };
+  const graph = GRAPHS.find(g => g.id === id);
+  if (hall === 'graph' && graph) return { title: graph.name, page: <GraphPage key={id} id={id} /> };
+  const search = SEARCHES.find(s => s.id === id);
+  if (hall === 'search' && search) return { title: search.name, page: <SearchPage key={id} id={id} /> };
   return { title: '', page: <Home /> };
 }
 
