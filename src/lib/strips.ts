@@ -61,10 +61,15 @@ export function drawStrips(cv: HTMLCanvasElement, img: HTMLImageElement, step: P
   const moving = kind === 'swap' && t < 1 && at[0] !== at[1];
   for (let i = 0; i < n; i++) if (!(moving && at.includes(i))) strip(a[i], x(i), x(i + 1) - x(i), 0, hot(i));
 
-  if (n <= 60) {
-    g.fillStyle = 'rgba(59,42,60,.22)';
-    for (let i = 1; i < n; i++) if (look.sweep === undefined) g.fillRect(x(i), 0, dpr, H);
-  }
+  // 아주 약한 구분선. 조각이 좁아질수록 옅어지고, 정상화가 끝나면 사라진다.
+  const faint = Math.min(1, Math.max(0, W / n / dpr - 4) / 16);
+  if (faint > 0 && look.sweep === undefined)
+    for (let i = 1; i < n; i++) {
+      g.fillStyle = `rgba(59,42,60,${0.13 * faint})`;
+      g.fillRect(x(i), 0, dpr, H);
+      g.fillStyle = `rgba(255,255,255,${0.16 * faint})`;
+      g.fillRect(x(i) - dpr, 0, dpr, H);
+    }
   if (marks && range) {
     g.fillStyle = 'rgba(59,42,60,.34)';
     g.fillRect(0, 0, x(range[0]), H);

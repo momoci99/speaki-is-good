@@ -1,10 +1,10 @@
-import { voiceUrl } from './assets.ts';
+import { VOICES, voiceUrl } from './assets.ts';
 
 interface Clip { buf: AudioBuffer; from: number; len: number }
 let ac: AudioContext | null = null;
 let master: GainNode;
 let clip: Clip | null = null;
-let wanted = '';
+let wanted = VOICES[0].id;
 let volume = 0.5;
 let last = 0;
 let full: AudioBufferSourceNode | null = null;
@@ -25,6 +25,8 @@ export function setVolume(v: number) {
   volume = v;
   if (ac) master.gain.value = v;
 }
+
+export const getSound = () => ({ voice: wanted, volume });
 
 export async function loadVoice(id: string) {
   wanted = id;

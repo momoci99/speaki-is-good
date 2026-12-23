@@ -1,16 +1,15 @@
 // 정렬을 끝까지 돌리며 매 단계의 배열 상태를 기록한다. 덕분에 앞뒤로 자유롭게 오갈 수 있다.
+import type { BaseStep } from './player.ts';
+
 export type Kind = 'info' | 'cmp' | 'swap' | 'set' | 'read';
-export interface Step {
+export interface Step extends BaseStep {
   a: Uint8Array;
   kind: Kind;
   at: number[];
-  line: number;
-  note: string;
   range: [number, number] | null; // 지금 다루는 구간 [lo, hi]
   pivot: number;
   cmps: number;
   moves: number;
-  ask?: { q: string; yes: boolean };
 }
 
 export class Tracer {
