@@ -21,7 +21,7 @@ export function loadFace(f: Face) {
     p = new Promise((ok, no) => {
       const im = new Image();
       im.onload = () => ok(im);
-      im.onerror = no;
+      im.onerror = () => { cache.delete(f); no(new Error(`그림을 불러오지 못했습니다: ${f}`)); }; // 다음에 다시 받아본다
       im.src = faceUrl(f);
     });
     cache.set(f, p);

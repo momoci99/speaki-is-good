@@ -44,7 +44,7 @@ export default function HillPage() {
     scene.current = s;
     s.onPick = (x, z) => reset([x, z]);
     s.setTrail([home.current]);
-    void s.load(['worry', 'ouch', 'laugh', 'sobjoy', 'shock', 'sigh']);
+    void s.load(['worry', 'ouch', 'laugh', 'sobjoy', 'shock', 'sigh']).catch(e => console.warn(e));
     let prev = performance.now();
     let raf = requestAnimationFrame(function loop(now) {
       const dt = Math.min(0.05, Math.max(0, now - prev) / 1000), r = run.current;

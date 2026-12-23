@@ -126,7 +126,7 @@ export class CpuSand {
   finished = false;
   private a: A;
   private gen: Run;
-  private rate: number;
+  private work: number;
   private debt = 0;
   private place: Uint32Array;
   private colors: Uint32Array;
@@ -134,7 +134,7 @@ export class CpuSand {
   private out: Uint32Array;
   private g: CanvasRenderingContext2D;
 
-  constructor(canvas: HTMLCanvasElement, side: number, big: ImageBitmap, bulk: Bulk, seconds: number) {
+  constructor(canvas: HTMLCanvasElement, side: number, big: ImageBitmap, bulk: Bulk) {
     this.side = side;
     canvas.width = canvas.height = side;
     this.n = side * side;
@@ -148,11 +148,12 @@ export class CpuSand {
     this.out = new Uint32Array(this.frame.data.buffer);
     this.a = shuffled(this.n);
     this.gen = bulk.run(this.a);
-    this.rate = bulk.work(this.n) / seconds;
+    this.work = bulk.work(this.n);
   }
-  advance(dt: number) {
+  /** seconds 초에 끝나는 속도로 dt 초만큼 정렬한다. */
+  advance(dt: number, seconds: number) {
     if (this.finished) return;
-    this.debt += this.rate * dt;
+    this.debt += (this.work / seconds) * dt;
     // 느린 기기에서 화면이 멈추지 않도록 한 프레임에 쓰는 시간을 묶어 둔다.
     const limit = performance.now() + 14;
     while (this.debt >= 1) {

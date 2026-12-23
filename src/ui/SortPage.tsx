@@ -7,6 +7,7 @@ import { makeInput, SORTS, trace, type Order, type Sort } from '../lib/sorts.ts'
 import { drawStrips } from '../lib/strips.ts';
 import type { Step } from '../lib/trace.ts';
 import { HeapTree } from './HeapTree.tsx';
+import { MergeRows } from './MergeRows.tsx';
 import { Lab } from './Lab.tsx';
 import { useFaces } from './useFaces.ts';
 import { useStage } from './useStage.ts';
@@ -65,6 +66,6 @@ export default function SortPage({ sort }: { sort: Sort }) {
       </label>
       {!sort.endless && <a className="btn wide" href={`#/sand/${sort.id}`}>이 정렬로 모래 스피키 정상화하기</a>}
     </>}
-    extra={sort.id === 'heap' && <HeapTree step={step} />}
+    extra={sort.id === 'heap' ? <HeapTree step={step} /> : sort.id === 'merge' && <MergeRows copy={step.copy} />}
   />;
 }

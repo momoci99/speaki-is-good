@@ -7,7 +7,7 @@ export function useFaces(...faces: Face[]) {
   const key = faces.join();
   useEffect(() => {
     let live = true;
-    for (const f of key.split(',') as Face[]) void loadFace(f).then(i => live && set(s => ({ ...s, [f]: i })));
+    for (const f of key.split(',') as Face[]) void loadFace(f).then(i => live && set(s => ({ ...s, [f]: i }))).catch(e => console.warn(e));
     return () => { live = false; };
   }, [key]);
   return imgs;

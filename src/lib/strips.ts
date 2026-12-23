@@ -56,7 +56,7 @@ export function drawStrips(cv: HTMLCanvasElement, img: HTMLImageElement, step: P
   const hot = (i: number) => {
     if (!marks) return null;
     if (at.includes(i)) return kind === 'swap' || kind === 'set' ? '#b83f52' : '#3f6fae';
-    return i === pivot ? '#b8701f' : null;
+    return i === pivot ? '#95570f' : null;
   };
   const moving = kind === 'swap' && t < 1 && at[0] !== at[1];
   for (let i = 0; i < n; i++) if (!(moving && at.includes(i))) strip(a[i], x(i), x(i + 1) - x(i), 0, hot(i));

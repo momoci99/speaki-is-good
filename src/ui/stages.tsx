@@ -22,7 +22,7 @@ function Queue({ v }: { v: QueueView }) {
   return <div className="s-queue">
     {v.slots.map((id, i) => {
       const a = (i / v.slots.length) * Math.PI * 2 - Math.PI / 2;
-      return <div key={i} className={`seat${i === v.at ? ' at' : ''}`} style={{ left: `${50 + 35 * Math.cos(a)}%`, top: `${50 + 35 * Math.sin(a)}%` }}>
+      return <div key={i} className={`seat${i === v.at ? ' at' : ''}`} style={{ left: `${50 + 35 * Math.cos(a)}%`, top: `${46 + 32 * Math.sin(a)}%` }}>
         {id !== null && <><Speaki face={i === v.head ? 'delight' : faceOf(id)} /><b>{id}번</b></>}
         <small>{i}{i === v.head ? ' 맨 앞' : ''}</small>
       </div>;

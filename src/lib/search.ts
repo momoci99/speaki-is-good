@@ -1,3 +1,4 @@
+import { polish, polishAsk } from './josa.ts';
 import type { Lesson } from './lesson.ts';
 import type { BaseStep } from './player.ts';
 
@@ -16,7 +17,7 @@ class Peek {
   range: [number, number] | null = null;
   add(kind: string, at: number, line: number, note: string, ask?: SearchStep['ask']) {
     if (kind === 'peek' || kind === 'done') this.open = new Set(this.open).add(at);
-    this.steps.push({ kind, at, line, note, ask, open: this.open, range: this.range });
+    this.steps.push({ kind, at, line, note: polish(note), ask: polishAsk(ask), open: this.open, range: this.range });
   }
 }
 const lost = '모두 확인했지만 그런 번호의 스피키는 없어요.';
@@ -56,8 +57,8 @@ const halving = (smart: boolean): Search['run'] => (values, target) => {
 
 const hash: Search['run'] = (values, target) => {
   const n = values.length, slots = Array<number>(n).fill(EMPTY);
-  // 방의 4분의 3만 채운다. 꽉 차면 해시 표는 느려진다.
-  const crowd = [target, ...values.filter(v => v !== target)].slice(0, Math.floor(n * 0.75)).sort((a, b) => ((a * 7919) % 97) - ((b * 7919) % 97));
+  // 방의 4분의 3만 채운다. 꽉 차면 해시 표는 느려진다. 찾는 스피키가 방에 있었다면 빠지지 않게 맨 앞에 둔다.
+  const crowd = [...values.filter(v => v === target), ...values.filter(v => v !== target)].slice(0, Math.floor(n * 0.75)).sort((a, b) => ((a * 7919) % 97) - ((b * 7919) % 97));
   const home = (v: number) => (v * 7) % n;
   for (const v of crowd) { let i = home(v); while (slots[i] !== EMPTY) i = (i + 1) % n; slots[i] = v; }
   const p = new Peek();

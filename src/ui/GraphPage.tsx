@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { blip } from '../lib/audio.ts';
 import { GRAPHS, makeMaze, SIZE, type Cell, type Maze, type MazeStep } from '../lib/maze.ts';
 import { calmMotion, usePlayer } from '../lib/player.ts';
@@ -30,7 +30,7 @@ export default function GraphPage({ id }: { id: string }) {
   }, [player, id]);
 
   const change = (m: Maze) => {
-    shared = m;
+    shared = now.current = m;
     setMaze(m);
     const r = algo.run(m);
     player.load(r.steps, r.found);
@@ -41,24 +41,41 @@ export default function GraphPage({ id }: { id: string }) {
     const x = Math.floor(((e.clientX - r.left) / r.width) * SIZE), y = Math.floor(((e.clientY - r.top) / r.height) * SIZE);
     return x < 0 || y < 0 || x >= SIZE || y >= SIZE ? -1 : y * SIZE + x;
   };
+  const now = useRef(maze); // 한 번 그려지기 전에 이벤트가 여러 번 와도 앞의 획을 잃지 않게 최신 미로를 들고 있는다
+  const last = useRef(-1);
+  const [pen, setPen] = useState(-1); // 키보드로 옮기는 붓
+  const paint = (list: number[], v: Cell) => {
+    const m = now.current, hit = new Set(list.filter(c => c !== m.start && c !== m.goal && m.cells[c] !== v));
+    if (hit.size) change({ ...m, cells: m.cells.map((o, i) => (hit.has(i) ? v : o)) });
+  };
   const draw = (e: PointerEvent<HTMLCanvasElement>) => {
-    const c = cellAt(e);
-    if (c < 0 || !drag.current) return;
+    const c = cellAt(e), m = now.current;
+    if (!drag.current) return;
+    if (c < 0) { last.current = -1; return; }
     if (drag.current === 'paint') {
-      const v = +tool as Cell;
-      if (c === maze.start || c === maze.goal || maze.cells[c] === v) return;
-      change({ ...maze, cells: maze.cells.map((o, i) => (i === c ? v : o)) });
+      // 빨리 그어도 끊기지 않게 직전 칸에서 이어 칠한다
+      const from = last.current < 0 ? c : last.current, x0 = from % SIZE, y0 = (from / SIZE) | 0, dx = (c % SIZE) - x0, dy = ((c / SIZE) | 0) - y0, far = Math.max(Math.abs(dx), Math.abs(dy), 1);
+      paint(Array.from({ length: far + 1 }, (_, i) => Math.round(y0 + (dy * i) / far) * SIZE + Math.round(x0 + (dx * i) / far)), +tool as Cell);
+      last.current = c;
     } else {
-      const other = drag.current === 'start' ? maze.goal : maze.start;
-      if (c === other || maze[drag.current] === c || maze.cells[c] === 1) return;
-      change({ ...maze, [drag.current]: c });
+      const other = drag.current === 'start' ? m.goal : m.start;
+      if (c === other || m[drag.current] === c || m.cells[c] === 1) return;
+      change({ ...m, [drag.current]: c });
     }
   };
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
-    const c = cellAt(e);
+    const c = cellAt(e), m = now.current;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = c === maze.start ? 'start' : c === maze.goal ? 'goal' : 'paint';
+    last.current = -1;
+    drag.current = c === m.start ? 'start' : c === m.goal ? 'goal' : 'paint';
     draw(e);
+  };
+  const key = (e: KeyboardEvent) => {
+    const at = pen < 0 ? now.current.start : pen, x = at % SIZE, y = (at / SIZE) | 0;
+    const to = { ArrowLeft: x > 0 ? at - 1 : at, ArrowRight: x < SIZE - 1 ? at + 1 : at, ArrowUp: y > 0 ? at - SIZE : at, ArrowDown: y < SIZE - 1 ? at + SIZE : at }[e.key];
+    if (to !== undefined) setPen(to); else if (e.key === ' ' || e.key === 'Enter') paint([at], +tool as Cell); else return;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const stage = useStage(player, cv => {
@@ -125,6 +142,14 @@ export default function GraphPage({ id }: { id: string }) {
       g.lineWidth = 3 * dpr;
       g.strokeRect(x + dpr, y + dpr, k - 2 * dpr, k - 2 * dpr);
     }
+    if (pen >= 0) {
+      const [x, y] = xy(pen);
+      g.strokeStyle = '#b83f52';
+      g.lineWidth = 4 * dpr;
+      g.setLineDash([k * 0.25, k * 0.15]);
+      g.strokeRect(x + 2 * dpr, y + 2 * dpr, k - 4 * dpr, k - 4 * dpr);
+      g.setLineDash([]);
+    }
     // 구하러 가는 스피키는 길이 정해지면 걸어간다.
     let [x, y] = xy(maze.start);
     if (s.path.length > 1) {
@@ -139,6 +164,7 @@ export default function GraphPage({ id }: { id: string }) {
   return <Lab
     hall="graph" lesson={algo} lessons={LESSONS} player={player} mood={MOOD}
     stage={<canvas ref={stage} className="paintable" role="img" aria-label={`미로. ${player.step.note}`} style={{ aspectRatio: 1 }}
+      tabIndex={0} onKeyDown={key} onBlur={() => setPen(-1)}
       onPointerDown={down} onPointerMove={draw} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />}
     count={`둘러본 칸 ${player.step.seen}개`}
     buttons={<button className="btn" onClick={() => change(makeMaze('maze'))}>새 미로</button>}
@@ -147,7 +173,7 @@ export default function GraphPage({ id }: { id: string }) {
         {TOOLS.map(([v, name]) => <button key={v} className="btn" aria-pressed={tool === v} onClick={() => setTool(v)}>{name}</button>)}
         <button className="btn" onClick={() => change(makeMaze('field'))}>빈 들판</button>
       </div>
-      <p className="hint">미로 위를 끌면 그려집니다. 두 스피키도 끌어서 옮길 수 있어요. 진흙은 한 칸에 비용이 5입니다.</p>
+      <p className="hint">미로 위를 끌면 그려집니다. 두 스피키도 끌어서 옮길 수 있어요. 진흙은 한 칸에 비용이 5입니다. 키보드로는 미로를 고른 뒤 화살표로 옮기고 스페이스로 칠합니다.</p>
       <table className="versus">
         <thead><tr><th>같은 미로에서</th><th>칸 수</th><th>비용</th><th>둘러봄</th></tr></thead>
         <tbody>{results.map(({ g, r }) => (

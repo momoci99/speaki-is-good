@@ -1,4 +1,5 @@
 // 정렬을 끝까지 돌리며 매 단계의 배열 상태를 기록한다. 덕분에 앞뒤로 자유롭게 오갈 수 있다.
+import { polish, polishAsk } from './josa.ts';
 import type { BaseStep } from './player.ts';
 
 export type Kind = 'info' | 'cmp' | 'swap' | 'set' | 'read';
@@ -10,6 +11,7 @@ export interface Step extends BaseStep {
   pivot: number;
   cmps: number;
   moves: number;
+  copy?: { L: Uint8Array; R: Uint8Array; i: number; j: number }; // 병합 정렬이 복사해 둔 두 줄
 }
 
 export class Tracer {
@@ -17,6 +19,7 @@ export class Tracer {
   steps: Step[] = [];
   range: [number, number] | null = null;
   pivot = -1;
+  copy: Step['copy'];
   private cmps = 0;
   private moves = 0;
 
@@ -27,7 +30,7 @@ export class Tracer {
 
   private push(kind: Kind, at: number[], line: number, note: string, ask?: Step['ask']) {
     this.steps.push({
-      a: this.a.slice(), kind, at, line, note, ask,
+      a: this.a.slice(), kind, at, line, note: polish(note), ask: polishAsk(ask), copy: this.copy,
       range: this.range, pivot: this.pivot, cmps: this.cmps, moves: this.moves,
     });
   }

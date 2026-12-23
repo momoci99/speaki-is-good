@@ -1,3 +1,4 @@
+import { polish, polishAsk } from './josa.ts';
 import type { Lesson } from './lesson.ts';
 import type { BaseStep } from './player.ts';
 
@@ -16,7 +17,7 @@ export class Recorder<V> {
   view: V;
   constructor(view: V) { this.view = view; }
   add(kind: string, line: number, note: string, ask?: BaseStep['ask']) {
-    this.steps.push({ kind, line, note, ask, view: structuredClone(this.view) });
+    this.steps.push({ kind, line, note: polish(note), ask: polishAsk(ask), view: structuredClone(this.view) });
   }
 }
 export const pickOne = <T,>(a: readonly T[], rand: () => number) => a[Math.floor(rand() * a.length)];

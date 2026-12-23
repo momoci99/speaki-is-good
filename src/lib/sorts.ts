@@ -238,15 +238,19 @@ const merge: Sort = {
       go(mid, hi);
       t.range = [lo, hi - 1];
       const L = a.slice(lo, mid), R = a.slice(mid, hi);
+      t.copy = { L, R, i: 0, j: 0 };
       t.info(4, `${lo + 1}~${mid}번째 줄과 ${mid + 1}~${hi}번째 줄을 복사해 두고 합칩니다.`);
       let i = 0, j = 0;
       for (let k = lo; k < hi; k++) {
+        t.copy = { L, R, i, j };
         if (i < L.length && j < R.length)
-          t.cmp(lo + i, mid + j, 7, `왼쪽 줄의 ${no(L[i])}과 오른쪽 줄의 ${no(R[j])} 중 작은 쪽을 고릅니다.`, '왼쪽 줄의 조각이 먼저 나갈까요?', L[i] <= R[j]);
+          t.cmp(k, k, 7, `왼쪽 줄의 ${no(L[i])}과 오른쪽 줄의 ${no(R[j])} 중 작은 쪽을 고릅니다.`, '왼쪽 줄의 조각이 먼저 나갈까요?', L[i] <= R[j]);
         if (j >= R.length || (i < L.length && L[i] <= R[j])) {
+          t.copy = { L, R, i: i + 1, j };
           t.set(k, L[i], 8, `왼쪽 줄의 ${no(L[i])}을 ${k + 1}번째 자리에 씁니다.`);
           i++;
         } else {
+          t.copy = { L, R, i, j: j + 1 };
           t.set(k, R[j], 9, `오른쪽 줄의 ${no(R[j])}을 ${k + 1}번째 자리에 씁니다.`);
           j++;
         }
@@ -261,7 +265,7 @@ const quick: Sort = {
   tagline: '기준 하나로 편 가르기',
   story: '스피키가 조각 하나를 기준으로 지목합니다. 작으면 왼쪽, 크면 오른쪽. 갈라진 편 안에서 또 편을 가릅니다. 이름값을 하지만 기준을 잘못 고르면 웁니다.',
   idea: ['기준(피벗) 조각을 하나 고른다.', '기준보다 작은 조각을 왼쪽으로 모은다.', '기준의 왼쪽과 오른쪽을 각각 다시 정렬한다.'],
-  best: 'n log n', avg: 'n log n', worst: 'n²', space: 'log n', stable: false,
+  best: 'n log n', avg: 'n log n', worst: 'n²', space: '평균 O(log n), 최악 O(n)', stable: false,
   when: '평균적으로 매우 빠르고 메모리도 적게 씁니다. 기준이 계속 최솟값이나 최댓값으로 걸리면 n²이 됩니다.',
   code: [
     'function sort(lo, hi) {            // [lo, hi]',
@@ -376,7 +380,7 @@ const radix: Sort = {
       const zero: number[] = [], one: number[] = [];
       for (let i = 0; i < n; i++) {
         const on = (a[i] & bit) !== 0;
-        t.read(i, 3, `${no(a[i])} 조각의 이진수 표는 ${bin(a[i])}입니다.`, `끝에서 ${d}번째 자리가 1이라 1 상자로 갈까요?`, on);
+        t.read(i, 3, `${no(a[i])} 조각은 0부터 세면 ${a[i]}, 이진수로 ${bin(a[i])}입니다.`, `끝에서 ${d}번째 자리가 1이라 1 상자로 갈까요?`, on);
         (on ? one : zero).push(a[i]);
       }
       [...zero, ...one].forEach((v, i) =>

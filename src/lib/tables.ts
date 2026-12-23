@@ -51,7 +51,7 @@ const coins: Scene<CoinView> = {
   idea: ['그리디: 낼 수 있는 가장 큰 동전부터 집는다.', 'DP: 1원부터 차례로 가장 적은 동전 수를 적는다.', '금액 m의 답은 (m - 동전)의 답에 1개를 더한 것 중 가장 작은 값이다.'],
   facts: [['그리디', '빠르지만 늘 맞지는 않음'], ['DP', '항상 맞음'], ['DP의 시간', 'O(금액 × 동전 종류)']],
   when: '우리가 쓰는 10, 50, 100, 500원 동전은 그리디로도 항상 맞습니다. 그리디를 쓰려면 왜 맞는지 먼저 따져봐야 합니다.',
-  code: ['// 그리디: 큰 동전부터', 'while (left > 0) take(biggestCoin(left));', '', '// DP: 작은 금액부터 답을 쌓기', 'best[0] = 0;', 'for (let m = 1; m <= amount; m++)', '  for (const c of coins)', '    if (c <= m && best[m - c] + 1 < best[m])', '      best[m] = best[m - c] + 1;'],
+  code: ['// 그리디: 큰 동전부터', 'while (left > 0) take(biggestCoin(left));', '', '// DP: 작은 금액부터 답을 쌓기', 'best.fill(Infinity); best[0] = 0;', 'for (let m = 1; m <= amount; m++)', '  for (const c of coins)', '    if (c <= m && best[m - c] + 1 < best[m])', '      best[m] = best[m - c] + 1;'],
   make(rand = Math.random) {
     const kinds = [1, 4, 5], amount = pickOne([8, 12, 13], rand);
     const r = new Recorder<CoinView>({ coins: kinds, amount, greedy: [], best: Array(amount + 1).fill(null), at: -1, from: [], answer: [] }), v = r.view;

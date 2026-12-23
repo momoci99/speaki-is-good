@@ -1,3 +1,4 @@
+import { polish, polishAsk } from './josa.ts';
 import type { Lesson } from './lesson.ts';
 import type { BaseStep } from './player.ts';
 
@@ -69,7 +70,7 @@ class Log {
   cur = -1;
   seen = 0;
   add(kind: string, at: number, line: number, note: string, ask?: MazeStep['ask'], path: number[] = []) {
-    this.steps.push({ kind, at, line, note, ask, path, cur: this.cur, seen: this.seen, mark: this.mark.slice(), dist: this.dist.slice() });
+    this.steps.push({ kind, at, line, note: polish(note), ask: polishAsk(ask), path, cur: this.cur, seen: this.seen, mark: this.mark.slice(), dist: this.dist.slice() });
   }
   enter(c: number) { this.cur = c; this.mark[c] = 2; this.seen++; }
   finish(m: Maze, from: Int32Array, found: boolean, line: number, praise: string): Result {
@@ -166,7 +167,7 @@ const weighted = (star: boolean): Algo => m => {
       if (L.mark[next] === 2) continue;
       const nd = d + costOf(m, next), old = L.dist[next], less = nd < old;
       L.add('look', next, 8, `이쪽으로 가면 비용이 ${nd}${m.cells[next] === 2 ? '(진흙이라 5)' : ''}이에요. ${old === Infinity ? '아직 아는 길이 없던 칸입니다.' : `전에 알던 비용은 ${old}입니다.`}`,
-        { q: '더 싼 길을 찾은 걸까요?', yes: less });
+        L.steps.length % 2 ? { q: '더 싼 길을 찾은 걸까요?', yes: less } : { q: '전에 적어둔 비용을 그대로 둘까요?', yes: !less });
       if (!less) continue;
       L.dist[next] = nd;
       from[next] = cur;
@@ -221,15 +222,15 @@ export const GRAPHS: (Lesson & { run: Algo })[] = [
     idea: ['지금까지 비용이 가장 적은 칸을 꺼낸다. 그 비용은 확정된다.', '그 칸을 거쳐 옆 칸으로 가는 비용을 계산한다.', '전에 알던 것보다 싸면 고쳐 적는다.'],
     facts: [['시간', 'O((V + E) log V)'], ['추가 메모리', 'O(V + E)'], ['가장 싼 길', '보장'], ['조건', '비용이 음수면 안 됨']],
     when: '지도 길찾기와 네트워크 경로처럼 길마다 비용이 다를 때 씁니다. 시간은 이진 힙을 쓸 때의 값입니다.',
-    code: priced('pq.push(next, d);', 'dist[start] = 0; pq.push(start, 0);'),
+    code: priced('pq.push(next, d);', 'dist.fill(Infinity); dist[start] = 0; pq.push(start, 0);'),
   },
   {
     id: 'astar', name: 'A* 탐색', face: 'proud', run: weighted(true),
     tagline: '울음소리가 나는 쪽부터',
     story: '이번엔 우는 스피키가 어느 쪽에 있는지 압니다. 온 비용에 남은 거리의 짐작을 더해서, 가망 있는 칸부터 봅니다. 엉뚱한 방향은 잘 안 봅니다.',
-    idea: ['온 비용과 남은 거리 짐작을 더해 점수를 매긴다.', '점수가 가장 작은 칸부터 꺼낸다.', '짐작이 실제보다 크지만 않으면 가장 싼 길을 찾는다.'],
-    facts: [['시간', '짐작이 좋을수록 빨라짐'], ['추가 메모리', 'O(V + E)'], ['가장 싼 길', '짐작이 실제 이하면 보장'], ['여기서 쓴 짐작', '가로 + 세로 칸 수']],
+    idea: ['온 비용과 남은 거리 짐작을 더해 점수를 매긴다.', '점수가 가장 작은 칸부터 꺼낸다.', '한 칸 갈 때 짐작이 그 칸의 비용보다 많이 줄지 않으면 가장 싼 길을 찾는다.'],
+    facts: [['시간', '짐작이 좋을수록 빨라짐'], ['추가 메모리', 'O(V + E)'], ['가장 싼 길', '짐작이 일관적이면 보장'], ['여기서 쓴 짐작', '가로 + 세로 칸 수']],
     when: '게임 캐릭터의 길찾기에 널리 씁니다. 짐작을 0으로 두면 다익스트라와 똑같아집니다.',
-    code: priced('pq.push(next, d + guess(next, goal));', 'dist[start] = 0; pq.push(start, guess(start, goal));'),
+    code: priced('pq.push(next, d + guess(next, goal));', 'dist.fill(Infinity); dist[start] = 0; pq.push(start, guess(start, goal));'),
   },
 ];

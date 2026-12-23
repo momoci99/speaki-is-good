@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { faceUrl, VOICES, type Face } from '../lib/assets.ts';
 import { getSound, loadVoice, setVolume, unlock } from '../lib/audio.ts';
 import type { Lesson } from '../lib/lesson.ts';
@@ -32,7 +32,9 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, select, button, a')) return;
+      const el = e.target as HTMLElement;
+      if (e.altKey || e.metaKey || e.ctrlKey || el.closest('input, select')) return;
+      if (e.key === ' ' && el.closest('button, a')) return; // 스페이스는 그 단추의 것이다
       if (e.key === ' ') { e.preventDefault(); p.toggle(); }
       else if (e.key === 'ArrowRight') p.forward();
       else if (e.key === 'ArrowLeft') p.back();
@@ -40,6 +42,16 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   }, [p]);
+
+  // "다음"이 잠기거나 답 단추가 사라지면 초점이 갈 곳을 잃는다. 이어서 누를 단추로 옮겨준다.
+  const nextBtn = useRef<HTMLButtonElement>(null), playBtn = useRef<HTMLButtonElement>(null), yesBtn = useRef<HTMLButtonElement>(null);
+  const wasAsking = useRef(false);
+  useLayoutEffect(() => {
+    const was = wasAsking.current, at = document.activeElement, lost = !at || at === document.body || at === nextBtn.current;
+    wasAsking.current = p.asking;
+    if (p.asking && !was && !p.playing && lost) yesBtn.current?.focus({ preventScroll: true });
+    if (!p.asking && was && p.verdict !== null && lost) (p.playing || p.ended ? playBtn : nextBtn).current?.focus({ preventScroll: true });
+  }, [p.asking, p.playing, p.verdict, p.ended]);
 
   const face: Face = p.asking ? 'plead'
     : p.verdict !== null ? (p.verdict ? 'delight' : 'sob')
@@ -65,8 +77,8 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
           <input className="seek" type="range" aria-label="진행 위치" min={0} max={p.last} value={p.idx} onChange={e => p.seek(+e.target.value)} />
           <div className="controls">
             <button className="btn" onClick={p.back} disabled={p.idx === 0}>이전</button>
-            <button className="btn main" onClick={p.toggle}>{p.playing ? '멈춤' : p.ended ? '다시 보기' : '재생'}</button>
-            <button className="btn" onClick={p.forward} disabled={p.ended || p.asking}>다음</button>
+            <button ref={playBtn} className="btn main" onClick={p.toggle}>{p.playing ? '멈춤' : p.ended ? '다시 보기' : '재생'}</button>
+            <button ref={nextBtn} className="btn" onClick={p.forward} disabled={p.ended || p.asking}>다음</button>
             {buttons}
           </div>
           <p className="count">{p.idx} / {p.last}단계{count ? `, ${count}` : ''}</p>
@@ -75,12 +87,12 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
         <section aria-label="해설">
           <div className="talk">
             <img src={faceUrl(face)} alt="" width={118} height={125} />
-            <div className="bubble">
+            <div className="bubble" aria-live={p.playing && !p.asking && p.verdict === null ? 'off' : 'polite'}>
               <p>{step.note}</p>
               {p.asking ? <>
                 <p className="q">{step.ask!.q}</p>
                 <div className="ans">
-                  <button className="btn main" onClick={() => p.answer(true)}>네</button>
+                  <button ref={yesBtn} className="btn main" onClick={() => p.answer(true)}>네</button>
                   <button className="btn main" onClick={() => p.answer(false)}>아니요</button>
                 </div>
               </> : p.verdict !== null &&

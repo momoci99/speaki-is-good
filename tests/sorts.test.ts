@@ -20,3 +20,12 @@ for (const s of SORTS) {
       }
   });
 }
+
+test('병합 정렬: 비교하는 두 조각은 복사해 둔 줄의 맨 앞이고, 써넣은 조각은 줄에서 빠진다', () => {
+  const { steps } = trace(SORTS.find(s => s.id === 'merge')!, makeInput(12, 'random'));
+  for (const st of steps) {
+    const c = st.copy;
+    if (st.kind === 'cmp') assert.ok(st.note.includes(`왼쪽 줄의 ${c!.L[c!.i] + 1}번`) && st.note.includes(`오른쪽 줄의 ${c!.R[c!.j] + 1}번`), st.note);
+    if (st.kind === 'set') assert.equal(st.at[0], st.range![0] + c!.i + c!.j - 1);
+  }
+});

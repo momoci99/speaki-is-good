@@ -25,6 +25,7 @@ export default function SearchPage({ id }: { id: string }) {
     setSlots(r.slots);
     player.load(r.steps, r.found);
   };
+  const [typed, setTyped] = useState<string | null>(null); // 고치는 중인 글자. 아니면 null
   const s = player.step;
 
   return <Lab
@@ -41,6 +42,6 @@ export default function SearchPage({ id }: { id: string }) {
     </ol>}
     count={`들춘 이불 ${s.open.size}채`}
     buttons={<button className="btn" onClick={() => { const v = makeRoom(N); start(v, v[Math.floor(Math.random() * N)]); }}>새로 숨기</button>}
-    options={<label>찾을 번호 <input type="number" min={1} max={99} value={game.target} onChange={e => { const t = Math.round(+e.target.value); if (t >= 1 && t <= 99) start(game.v, t); }} /></label>}
+    options={<label>찾을 번호 <input type="number" min={1} max={99} value={typed ?? game.target} onBlur={() => setTyped(null)} onChange={e => { setTyped(e.target.value); const t = Math.round(+e.target.value); if (t >= 1 && t <= 99) start(game.v, t); }} /></label>}
   />;
 }

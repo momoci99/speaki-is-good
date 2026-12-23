@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { faceUrl } from '../lib/assets.ts';
 import { blip, cry, hush, unlock } from '../lib/audio.ts';
 import { markDone } from '../lib/progress.ts';
+import { josa } from '../lib/josa.ts';
 import { BULK, CpuSand } from '../lib/sand/cpu.ts';
 import { GpuSand, type View } from '../lib/sand/gpu.ts';
 import { makePictures } from '../lib/sand/pictures.ts';
@@ -12,7 +13,7 @@ import { Nav } from './Nav.tsx';
 const GPU_SIZES = [512, 1024, 2048, 4096];
 const count = (side: number) => (side * side).toLocaleString('ko-KR');
 const WHOLE: View = { x: 0.5, y: 0.5, span: 1 };
-type Status = 'loading' | 'ready' | 'sorting' | 'done';
+type Status = 'failed' | 'loading' | 'ready' | 'sorting' | 'done';
 
 export default function SandPage({ id }: { id: string }) {
   const [gpu, setGpu] = useState<boolean | null>(null); // 아직 모르면 null
@@ -41,6 +42,14 @@ export default function SandPage({ id }: { id: string }) {
     setProgress(0);
     Object.assign(view.current, WHOLE);
 
+    const fail = (e: unknown) => {
+      if (!live) return;
+      console.warn('모래를 다루지 못했습니다.', e);
+      live = false;
+      go.current = false;
+      cancelAnimationFrame(raf);
+      setStatus('failed');
+    };
     void (async () => {
       const pics = await makePictures();
       if (!live) return;
@@ -53,14 +62,16 @@ export default function SandPage({ id }: { id: string }) {
           return;
         }
         setGpu(true);
+        void sand.lost.then(fail); // 직접 치울 때는 live가 먼저 꺼져 있어 걸리지 않는다
       }
-      const cpu = onGpu ? null : new CpuSand(canvas, side, pics.big, BULK[id], secs.current);
+      const cpu = onGpu ? null : new CpuSand(canvas, side, pics.big, BULK[id]);
       sand?.shuffle();
       cpu?.draw();
       dirty.current = true;
       setStatus('ready');
       let prev = performance.now(), debt = 0, shown = 0, over = false;
       const loop = (now: number) => {
+        if (!live) return;
         const dt = Math.min(0.05, Math.max(0, now - prev) / 1000);
         prev = now;
         if (sand) {
@@ -74,7 +85,7 @@ export default function SandPage({ id }: { id: string }) {
             if (debt >= 1) { over = sand.advance(Math.floor(debt)); debt %= 1; }
             part = sand.done / sand.passes.length;
           } else if (cpu) {
-            cpu.advance(dt);
+            cpu.advance(dt, secs.current);
             shown += dt / secs.current;
             part = Math.min(0.99, shown);
             over = cpu.finished;
@@ -87,8 +98,8 @@ export default function SandPage({ id }: { id: string }) {
         if (dirty.current) { if (sand) sand.draw(view.current); else cpu?.draw(); dirty.current = false; }
         raf = requestAnimationFrame(loop);
       };
-      raf = requestAnimationFrame(loop);
-    })();
+      if (live) raf = requestAnimationFrame(loop);
+    })().catch(fail);
     return () => { live = false; go.current = false; cancelAnimationFrame(raf); sand?.destroy(); hush(); };
   }, [id, onGpu, side, round]);
 
@@ -133,6 +144,18 @@ export default function SandPage({ id }: { id: string }) {
     };
     const up = (e: PointerEvent) => touches.delete(e.pointerId);
     const dbl = (e: MouseEvent) => zoom(e.clientX, e.clientY, 0.3);
+    const key = (e: KeyboardEvent) => {
+      const r = el.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2, far = v.span * 0.15;
+      if (e.key === '+' || e.key === '=') zoom(mx, my, 0.7);
+      else if (e.key === '-') zoom(mx, my, 1 / 0.7);
+      else if (e.key.startsWith('Arrow')) {
+        v.x += e.key === 'ArrowRight' ? far : e.key === 'ArrowLeft' ? -far : 0;
+        v.y += e.key === 'ArrowDown' ? far : e.key === 'ArrowUp' ? -far : 0;
+        clamp();
+      } else return;
+      e.preventDefault();
+    };
+    el.addEventListener('keydown', key);
     el.addEventListener('wheel', wheel, { passive: false });
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
@@ -140,6 +163,7 @@ export default function SandPage({ id }: { id: string }) {
     el.addEventListener('pointercancel', up);
     el.addEventListener('dblclick', dbl);
     return () => {
+      el.removeEventListener('keydown', key);
       el.removeEventListener('wheel', wheel);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
@@ -151,7 +175,7 @@ export default function SandPage({ id }: { id: string }) {
 
   const main = () => {
     unlock();
-    if (status === 'done') { setRound(r => r + 1); return; }
+    if (status === 'done' || status === 'failed') { setRound(r => r + 1); return; }
     go.current = !go.current;
     setStatus(go.current ? 'sorting' : 'ready');
   };
@@ -167,10 +191,10 @@ export default function SandPage({ id }: { id: string }) {
           {SORTS.filter(s => BULK[s.id]).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </Nav>
-      <header className="title"><h1>모래 스피키</h1><p>{onGpu ? '픽셀 하나하나가 조각입니다' : `${sort!.name}으로 픽셀을 맞춥니다`}</p></header>
+      <header className="title"><h1>모래 스피키</h1><p>{onGpu ? '픽셀 하나하나가 조각입니다' : `${josa(sort!.name, '으로')} 픽셀을 맞춥니다`}</p></header>
       <div className="sand">
         <section>
-          <div className={`stage grain${onGpu ? ' grab' : ''}`} ref={box} />
+          <div className={`stage grain${onGpu ? ' grab' : ''}`} ref={box} tabIndex={onGpu ? 0 : undefined} role={onGpu ? 'group' : undefined} aria-label={onGpu ? '모래 스피키. 더하기와 빼기로 확대하고 화살표로 움직입니다' : undefined} />
         </section>
         <section className="side">
           <p className="huge">{count(side)}<small>조각</small></p>
@@ -180,9 +204,10 @@ export default function SandPage({ id }: { id: string }) {
                 <div className="ans"><a className="btn main" href="#/sand/merge">병합 정렬로 하기</a></div></div></div>
           ) : (
             <button className="btn main big" onClick={main} disabled={status === 'loading'}>
-              {{ loading: '모래 뿌리는 중', ready: progress ? '계속' : '정상화 시작', sorting: '멈춤', done: '다시 흩뿌리기' }[status]}
+              {{ failed: '다시 만들기', loading: '모래 뿌리는 중', ready: progress ? '계속' : '정상화 시작', sorting: '멈춤', done: '다시 흩뿌리기' }[status]}
             </button>
           )}
+          {status === 'failed' && <p role="alert">흐엥, 모래를 쏟았어요. 그림을 못 받았거나 GPU 연결이 끊겼습니다. 조각 수를 줄여보는 것도 좋아요.</p>}
           <progress max={1} value={progress} aria-label="정렬 진행" />
           <div className="opts one">
             <label>조각 수
@@ -195,7 +220,7 @@ export default function SandPage({ id }: { id: string }) {
             <button className="btn" onClick={() => look({ x: 0.52, y: 0.4, span: 0.12 })}>눈동자 확대</button>
             <button className="btn" onClick={() => look(WHOLE)}>전체 보기</button>
           </div>}
-          {onGpu && <p className="hint">휠이나 두 손가락으로 확대하고, 끌어서 움직여 보세요. 스피키는 더 작은 스피키들로 이루어져 있습니다.</p>}
+          {onGpu && <p className="hint">휠이나 두 손가락으로 확대하고, 끌어서 움직여 보세요. 키보드는 +, -, 화살표입니다. 스피키는 더 작은 스피키들로 이루어져 있습니다.</p>}
         </section>
       </div>
       <section className="learn">

@@ -7,6 +7,7 @@ import { STRUCTURES } from './lib/structures.ts';
 import { OPTIMIZES, STRINGS } from './lib/tables.ts';
 import { SEARCHES } from './lib/search.ts';
 import { SORTS } from './lib/sorts.ts';
+import { Guard } from './ui/Guard.tsx';
 import Home from './ui/Home.tsx';
 import SortPage from './ui/SortPage.tsx';
 
@@ -50,7 +51,7 @@ export function App() {
   const { title, page } = route(hash);
   useEffect(() => { document.title = title ? `${title} | ${NAME}` : NAME; }, [title]);
   return <>
-    <Suspense fallback={<div className="wrap wait">스피키가 뛰어오는 중</div>}>{page}</Suspense>
+    <Guard key={hash}><Suspense fallback={<div className="wrap wait">스피키가 뛰어오는 중</div>}>{page}</Suspense></Guard>
     <footer><div className="wrap">
       <p>비영리 비공식 팬 사이트입니다. 에피드게임즈가 만들거나 보증하지 않았습니다.</p>
       <p>「트릭컬 리바이브」와 캐릭터 스피키의 권리는 에피드게임즈(EPID Games)에 있습니다. 스피키 그림은 2차 창작물입니다.</p>
