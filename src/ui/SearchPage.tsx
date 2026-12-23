@@ -3,9 +3,11 @@ import { faceUrl } from '../lib/assets.ts';
 import { blip } from '../lib/audio.ts';
 import { usePlayer } from '../lib/player.ts';
 import { markDone } from '../lib/progress.ts';
+import { HALLS } from '../lib/halls.ts';
 import { EMPTY, makeRoom, SEARCHES, type SearchStep } from '../lib/search.ts';
 import { Lab } from './Lab.tsx';
 
+const LESSONS = HALLS.find(h => h.id === 'search')!.items;
 const N = 30;
 const SLEEPY = ['sigh', 'content', 'calm', 'dumb', 'blank', 'stunned'] as const;
 const MOOD = { peek: 'stunned', done: 'laugh', info: 'calm' } as const;
@@ -29,7 +31,7 @@ export default function SearchPage({ id }: { id: string }) {
   const s = player.step;
 
   return <Lab
-    hall="search" lesson={search} lessons={SEARCHES} player={player} mood={MOOD}
+    hall="search" lesson={search} lessons={LESSONS} player={player} mood={MOOD}
     stage={<ol className="beds" aria-label="이불이 깔린 방">
       {slots.map((v, i) => {
         const open = s.open.has(i), out = s.range && (i < s.range[0] || i > s.range[1]);

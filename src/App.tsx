@@ -1,10 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BULK } from './lib/sand/cpu.ts';
-import { NN_SCENES, NN_TABS } from './lib/lessons-nn.ts';
+import { HALLS, SCENES } from './lib/halls.ts';
 import { GRAPHS } from './lib/maze.ts';
-import { RECURSIONS } from './lib/recursion.ts';
-import { STRUCTURES } from './lib/structures.ts';
-import { OPTIMIZES, STRINGS } from './lib/tables.ts';
 import { SEARCHES } from './lib/search.ts';
 import { SORTS } from './lib/sorts.ts';
 import { Guard } from './ui/Guard.tsx';
@@ -17,7 +14,6 @@ const SearchPage = lazy(() => import('./ui/SearchPage.tsx'));
 const ScenePage = lazy(() => import('./ui/ScenePage.tsx'));
 const HillPage = lazy(() => import('./ui/HillPage.tsx'));
 const PaintPage = lazy(() => import('./ui/PaintPage.tsx'));
-const SCENES = { data: STRUCTURES, recursion: RECURSIONS, optimize: OPTIMIZES, string: STRINGS };
 const NAME = '스피키 알고리즘 대백과';
 
 function route(hash: string): { title: string; page: ReactNode } {
@@ -29,15 +25,10 @@ function route(hash: string): { title: string; page: ReactNode } {
   if (hall === 'graph' && graph) return { title: graph.name, page: <GraphPage key={id} id={id} /> };
   const search = SEARCHES.find(s => s.id === id);
   if (hall === 'search' && search) return { title: search.name, page: <SearchPage key={id} id={id} /> };
-  if (hall === 'nn') {
-    const name = NN_TABS.find(t => t[0] === id)?.[1] ?? '';
-    if (id === 'hill') return { title: name, page: <HillPage /> };
-    if (id === 'paint') return { title: name, page: <PaintPage /> };
-    const s = NN_SCENES.find(n => n.id === id);
-    if (s) return { title: name, page: <ScenePage key={hash} hall="nn" scene={s} scenes={NN_SCENES} links={NN_TABS} /> };
-  }
-  const scenes = SCENES[hall as keyof typeof SCENES], scene = scenes?.find(s => s.id === id);
-  if (scene) return { title: scene.name, page: <ScenePage key={hash} hall={hall} scene={scene} scenes={scenes} /> };
+  if (hall === 'nn' && id === 'hill') return { title: '손실 언덕', page: <HillPage /> };
+  if (hall === 'nn' && id === 'paint') return { title: '스피키 기억하기', page: <PaintPage /> };
+  const scene = SCENES[hall]?.find(s => s.id === id);
+  if (scene) return { title: scene.name, page: <ScenePage key={hash} hall={hall} scene={scene} lessons={HALLS.find(h => h.id === hall)!.items} /> };
   return { title: '', page: <Home /> };
 }
 

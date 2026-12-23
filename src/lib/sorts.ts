@@ -418,7 +418,135 @@ const bogo: Sort = {
   },
 };
 
-export const SORTS: Sort[] = [bubble, selection, insertion, cocktail, shell, merge, quick, heap, radix, bogo];
+const counting: Sort = {
+  id: 'counting', name: '계수 정렬', en: 'Counting Sort', face: 'dumb',
+  tagline: '하나, 둘, 셋... 세기만 했는데요?',
+  story: '스피키는 아무도 비교하지 않아요. 번호마다 몇 개 있는지 세기만 해요. 다 세고 나면 작은 번호부터 센 만큼 꺼내면 끝이에요. 비교하지 마세요, 기분 나빠요!',
+  idea: ['번호마다 몇 개인지 세요.', '가장 작은 번호부터 차례로 봐요.', '센 개수만큼 앞에서부터 써넣어요.'],
+  best: 'n + k', avg: 'n + k', worst: 'n + k', space: 'n + k', stable: true,
+  when: '점수나 나이처럼 값의 종류 k가 적을 때 제일 빨라요. 번호가 10억까지 있으면 칸이 10억 개 필요해서 못 써요. 여기 코드는 번호만 다시 쓰는 간단한 모양이에요.',
+  code: ['const count = Array(k).fill(0);', 'for (const v of a) count[v]++;', 'let at = 0;', 'for (let v = 0; v < k; v++)', '  while (count[v]-- > 0) a[at++] = v;'],
+  run(t) {
+    const { a, n } = t, count = Array(n).fill(0);
+    t.info(0, `번호표 ${n}칸을 준비했어요. 전부 0개부터 시작!`);
+    for (let i = 0; i < n; i++) { count[a[i]]++; t.read(i, 1, `${no(a[i])} 조각을 봤어요. ${no(a[i])} 칸에 하나 적어요.`); }
+    t.info(2, '다 셌어요! 이제 작은 번호부터 꺼낼게요.');
+    let at = 0;
+    for (let v = 0; v < n; v++) while (count[v]-- > 0) { t.set(at, v, 4, `${no(v)} 칸에 하나 있어요. ${at + 1}번째 자리에 써요.`); at++; }
+  },
+};
+
+const bucket: Sort = {
+  id: 'bucket', name: '버킷 정렬', en: 'Bucket Sort', face: 'content',
+  tagline: '비슷한 친구끼리 바구니에 쏙',
+  story: '번호가 비슷한 조각끼리 바구니에 나눠 담아요. 바구니 안에는 몇 개 없으니까 금방 정리돼요. 정리한 바구니를 순서대로 쏟으면 끝! 바구니 엎지르지 마세요!',
+  idea: ['번호의 범위를 똑같이 나눠 바구니를 만들어요.', '조각을 맞는 바구니에 담아요.', '바구니마다 정렬해서 차례로 쏟아요.'],
+  best: 'n', avg: 'n', worst: 'n²', space: 'n', stable: true,
+  when: '값이 골고루 퍼져 있을 때 빨라요. 전부 한 바구니에 몰리면 나눈 보람이 없어요. 흐엥.',
+  code: ['const box = Array.from({ length: k }, () => []);', 'for (const v of a) box[Math.floor(v * k / n)].push(v);', 'let i = 0;', 'for (const b of box) {', '  b.sort((x, y) => x - y);        // 바구니 안만 정리', '  for (const v of b) a[i++] = v;', '}'],
+  run(t) {
+    const { a, n } = t, k = Math.ceil(Math.sqrt(n)), box: number[][] = Array.from({ length: k }, () => []);
+    t.info(0, `바구니 ${k}개를 준비했어요.`);
+    for (let i = 0; i < n; i++) { const b = Math.floor((a[i] * k) / n); box[b].push(a[i]); t.read(i, 1, `${no(a[i])} 조각은 ${b + 1}번 바구니예요.`, `${Math.ceil(k / 2)}번 바구니보다 뒤쪽 바구니로 갈까요?`, b + 1 > Math.ceil(k / 2)); }
+    let i = 0;
+    box.forEach((b, x) => {
+      if (!b.length) return;
+      t.info(4, `${x + 1}번 바구니에는 ${b.map(no).join(', ')}이 있어요. 바구니 안만 정리해요.`);
+      b.sort((p, q) => p - q);
+      for (const v of b) { t.set(i, v, 5, `${x + 1}번 바구니에서 ${no(v)}을 꺼내 ${i + 1}번째 자리에 놔요.`); i++; }
+    });
+  },
+};
+
+const comb: Sort = {
+  id: 'comb', name: '빗질 정렬', en: 'Comb Sort', face: 'moved',
+  tagline: '머리 잡아당기지 말고 빗겨주세요',
+  story: '엉킨 머리를 빗을 때 굵은 빗부터 쓰죠? 버블 정렬도 똑같아요. 멀리 떨어진 조각부터 바꾸고, 빗살을 점점 촘촘하게 해요. 맨 끝에 갇힌 작은 조각이 금방 앞으로 와요!',
+  idea: ['간격을 배열 길이에서 시작해 1.3으로 나눠가요.', '간격만큼 떨어진 둘을 비교해 바꿔요.', '간격이 1이고 한 번도 안 바꿨으면 끝!'],
+  best: 'n log n', avg: 'n²에 가까움', worst: 'n²', space: '1', stable: false,
+  when: '버블 정렬에서 한 줄만 바꿨는데 훨씬 빨라져요. 1.3이라는 숫자는 사람들이 실험해 보고 고른 거예요.',
+  code: ['let gap = n, moved = true;', 'while (gap > 1 || moved) {', '  gap = Math.max(1, Math.floor(gap / 1.3));', '  moved = false;', '  for (let i = 0; i + gap < n; i++)', '    if (a[i] > a[i + gap]) {', '      swap(a, i, i + gap); moved = true;', '    }', '}'],
+  run(t) {
+    const { a, n } = t;
+    let gap = n, moved = true;
+    while (gap > 1 || moved) {
+      gap = Math.max(1, Math.floor(gap / 1.3));
+      moved = false;
+      t.info(2, `빗살 간격을 ${gap}칸으로 해요.${gap === 1 ? ' 제일 촘촘한 빗이에요!' : ''}`);
+      for (let i = 0; i + gap < n; i++) {
+        const big = a[i] > a[i + gap];
+        t.cmp(i, i + gap, 5, `${gap}칸 떨어진 ${no(a[i])}과 ${no(a[i + gap])}을 비교해요.`, '둘의 자리를 바꿔야 할까요?', big);
+        if (big) { t.swap(i, i + gap, 6, `${no(a[i])}을 뒤로 쓱 빗어 보내요.`); moved = true; }
+      }
+    }
+  },
+};
+
+const tim: Sort = {
+  id: 'tim', name: '팀 정렬', en: 'Timsort', face: 'proud',
+  tagline: '작은 건 삽입, 큰 건 병합!',
+  story: '삽입 정렬은 작은 줄에서 빠르고, 병합 정렬은 큰 줄에서 든든해요. 그럼 둘 다 쓰면 되잖아요? 파이썬이 쓰는 진짜 정렬이에요. 팀 피터스라는 사람이 만들어서 팀 정렬이에요!',
+  idea: ['짧은 토막으로 나눠요.', '토막마다 삽입 정렬로 정리해요.', '정리된 토막끼리 병합해요.'],
+  best: 'n', avg: 'n log n', worst: 'n log n', space: 'n', stable: true,
+  when: '파이썬과 자바의 객체 정렬, 크롬의 Array.sort가 써요. 여기서는 알기 쉽게 줄인 모양이고, 진짜는 이미 정렬된 토막을 찾아서 그대로 써먹어요.',
+  code: ['const RUN = 4;                    // 진짜는 32~64쯤', 'for (let lo = 0; lo < n; lo += RUN)', '  insertionSort(a, lo, Math.min(lo + RUN, n));', 'for (let w = RUN; w < n; w *= 2)', '  for (let lo = 0; lo + w < n; lo += 2 * w)', '    merge(a, lo, lo + w, Math.min(lo + 2 * w, n));'],
+  run(t) {
+    const { a, n } = t, RUN = 4;
+    for (let lo = 0; lo < n; lo += RUN) {
+      const hi = Math.min(lo + RUN, n);
+      t.range = [lo, hi - 1];
+      t.info(2, `${lo + 1}번째부터 ${hi}번째까지, 짧은 토막 하나를 정리해요.`);
+      for (let i = lo + 1; i < hi; i++) for (let j = i; j > lo; j--) {
+        const big = a[j - 1] > a[j];
+        t.cmp(j - 1, j, 2, `토막 안의 ${no(a[j - 1])}과 ${no(a[j])}을 비교해요.`, '앞으로 한 칸 더 갈까요?', big);
+        if (!big) break;
+        t.swap(j - 1, j, 2, `${no(a[j - 1])}이 더 크니 앞으로 비집고 들어가요.`);
+      }
+    }
+    for (let w = RUN; w < n; w *= 2) for (let lo = 0; lo + w < n; lo += 2 * w) {
+      const mid = lo + w, hi = Math.min(lo + 2 * w, n), L = a.slice(lo, mid), R = a.slice(mid, hi);
+      t.range = [lo, hi - 1];
+      t.copy = { L, R, i: 0, j: 0 };
+      t.info(5, `정리된 토막 둘을 복사해 두고 합쳐요. ${lo + 1}~${mid}번째와 ${mid + 1}~${hi}번째예요.`);
+      for (let k = lo, i = 0, j = 0; k < hi; k++) {
+        if (i < L.length && j < R.length) t.cmp(k, k, 5, `왼쪽 토막의 ${no(L[i])}과 오른쪽 토막의 ${no(R[j])} 중 작은 쪽을 골라요.`, '왼쪽 토막이 먼저 나갈까요?', L[i] <= R[j]);
+        const left = j >= R.length || (i < L.length && L[i] <= R[j]), v = left ? L[i++] : R[j++];
+        t.copy = { L, R, i, j };
+        t.set(k, v, 5, `${left ? '왼쪽' : '오른쪽'} 토막의 ${no(v)}을 ${k + 1}번째 자리에 써요.`);
+      }
+    }
+  },
+};
+
+const pancake: Sort = {
+  id: 'pancake', name: '팬케이크 정렬', en: 'Pancake Sort', face: 'shake',
+  tagline: '뒤집개로 한 번에 홱!',
+  story: '할 수 있는 건 딱 하나, 앞에서부터 몇 장을 통째로 뒤집는 거예요. 제일 큰 걸 맨 앞으로 뒤집고, 전부 뒤집으면 맨 뒤로 가요. 스피키는 뒤집지 마세요!',
+  idea: ['아직 안 맞춘 곳에서 가장 큰 조각을 찾아요.', '거기까지 뒤집어 맨 앞으로 데려와요.', '남은 전체를 뒤집어 제자리로 보내요.'],
+  best: 'n²', avg: 'n²', worst: 'n²', space: '1', stable: false,
+  when: '실제로 쓰는 정렬은 아니에요. "뒤집기만 할 수 있다면 몇 번이면 될까?" 하는 재미있는 퍼즐이에요. 뒤집는 횟수는 많아야 2n번쯤이에요.',
+  code: ['for (let size = n; size > 1; size--) {', '  const big = indexOfMax(a, size);', '  if (big === size - 1) continue;', '  flip(big);              // 맨 앞으로 데려오고', '  flip(size - 1);         // 통째로 뒤집어 제자리로', '}'],
+  run(t) {
+    const { a, n } = t;
+    const flip = (hi: number, line: number, note: string) => { for (let i = 0, j = hi; i < j; i++, j--) t.swap(i, j, line, note); };
+    for (let size = n; size > 1; size--) {
+      t.range = [0, size - 1];
+      let big = 0;
+      t.pivot = 0;
+      for (let i = 1; i < size; i++) {
+        const more = a[i] > a[big];
+        t.cmp(big, i, 1, `지금까지 제일 큰 ${no(a[big])}과 ${no(a[i])}을 비교해요.`, '제일 큰 조각이 바뀔까요?', more);
+        if (more) { big = i; t.pivot = i; }
+      }
+      t.pivot = -1;
+      if (big === size - 1) { t.info(2, `${no(a[big])}은 벌써 제자리예요. 안 뒤집어도 돼요!`); continue; }
+      if (big) flip(big, 3, `앞의 ${big + 1}장을 홱! 제일 큰 조각을 맨 앞으로 데려와요.`);
+      flip(size - 1, 4, `이번엔 ${size}장을 통째로 홱! 제일 큰 조각이 맨 뒤로 가요.`);
+    }
+  },
+};
+
+export const SORTS: Sort[] = [bubble, selection, insertion, cocktail, shell, merge, quick, heap, radix, counting, bucket, comb, tim, pancake, bogo];
 
 export type Order = 'random' | 'nearly' | 'reversed';
 export function makeInput(n: number, order: Order, rand: () => number = Math.random): number[] {

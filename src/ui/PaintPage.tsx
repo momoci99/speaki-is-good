@@ -158,7 +158,7 @@ export default function PaintPage() {
           </ol>
         </div>
       </section>
-      <nav className="around"><a className="btn" href="#/nn/backprop">이전: {NN_TABS[2][1]}</a><a className="btn main" href="#/">전시관으로 돌아가기</a></nav>
+      <nav className="around"><a className="btn" href="#/nn/backprop">이전: {NN_TABS[2][1]}</a><a className="btn main" href="#/nn/conv">다음: 합성곱</a></nav>
     </div>
   );
 }

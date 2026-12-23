@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { faceUrl, FACES, type Face } from '../lib/assets.ts';
+import { BOARDS } from './boards.tsx';
 import type { LineView, NetView } from '../lib/lessons-nn.ts';
 import type { HanoiView, QueensView } from '../lib/recursion.ts';
 import type { HeapView, QueueView, StackView, TreeView } from '../lib/structures.ts';
@@ -174,5 +175,5 @@ function Net({ v }: { v: NetView }) {
 }
 
 export const STAGES: Record<string, ComponentType<{ v: any }>> = {
-  stack: Stack, queue: Queue, tree: Tree, heap: Heap, hanoi: Hanoi, queens: Queens, table: Table, coins: Change, match: Match, line: LineFit, net: Net,
+  stack: Stack, queue: Queue, tree: Tree, heap: Heap, hanoi: Hanoi, queens: Queens, table: Table, coins: Change, match: Match, line: LineFit, net: Net, ...BOARDS,
 };

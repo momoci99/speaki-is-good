@@ -7,7 +7,7 @@ export interface TableView {
   path: [number, number][];          // 답을 되짚은 칸
   picks: string[]; label: string;
 }
-const blank = (rows: string[], cols: string[], label: string): TableView => ({ rows, cols, cells: rows.map(() => cols.map(() => null)), at: null, from: [], path: [], picks: [], label });
+export const blank = (rows: string[], cols: string[], label: string): TableView => ({ rows, cols, cells: rows.map(() => cols.map(() => null)), at: null, from: [], path: [], picks: [], label });
 
 const SNACKS = ['호박죽', '사탕', '쿠키', '젤리', '푸딩', '초콜릿'];
 const knapsack: Scene<TableView> = {

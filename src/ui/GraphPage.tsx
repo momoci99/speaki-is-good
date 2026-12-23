@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { blip } from '../lib/audio.ts';
+import { HALLS } from '../lib/halls.ts';
 import { GRAPHS, makeMaze, SIZE, type Cell, type Maze, type MazeStep } from '../lib/maze.ts';
 import { calmMotion, usePlayer } from '../lib/player.ts';
 import { markDone } from '../lib/progress.ts';
@@ -10,7 +11,7 @@ import { useStage } from './useStage.ts';
 // 알고리즘을 바꿔도 같은 미로를 쓰도록 페이지 밖에 둔다.
 let shared: Maze = makeMaze('maze');
 const TOOLS = [['1', '벽'], ['2', '진흙'], ['0', '지우개']] as const;
-const LESSONS = GRAPHS;
+const LESSONS = HALLS.find(h => h.id === 'graph')!.items;
 const MOOD = { visit: 'happy', look: 'dumb', push: 'content', path: 'delight', done: 'laugh', info: 'calm' } as const;
 
 export default function GraphPage({ id }: { id: string }) {

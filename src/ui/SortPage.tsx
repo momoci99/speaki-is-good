@@ -3,6 +3,7 @@ import { blip } from '../lib/audio.ts';
 import { bigO, type Lesson } from '../lib/lesson.ts';
 import { calmMotion, usePlayer } from '../lib/player.ts';
 import { markDone } from '../lib/progress.ts';
+import { BULK } from '../lib/sand/cpu.ts';
 import { makeInput, SORTS, trace, type Order, type Sort } from '../lib/sorts.ts';
 import { drawStrips } from '../lib/strips.ts';
 import type { Step } from '../lib/trace.ts';
@@ -64,8 +65,8 @@ export default function SortPage({ sort }: { sort: Sort }) {
           <option value="random">마구 섞임</option><option value="nearly">거의 맞음</option><option value="reversed">거꾸로</option>
         </select>
       </label>
-      {!sort.endless && <a className="btn wide" href={`#/sand/${sort.id}`}>이 정렬로 모래 스피키 정상화하기</a>}
+      {BULK[sort.id] && <a className="btn wide" href={`#/sand/${sort.id}`}>이 정렬로 모래 스피키 정상화하기</a>}
     </>}
-    extra={sort.id === 'heap' ? <HeapTree step={step} /> : sort.id === 'merge' && <MergeRows copy={step.copy} />}
+    extra={sort.id === 'heap' ? <HeapTree step={step} /> : (sort.id === 'merge' || sort.id === 'tim') && <MergeRows copy={step.copy} />}
   />;
 }

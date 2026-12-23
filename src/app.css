@@ -298,3 +298,32 @@ input[type=number] { min-height: 40px; padding: 4px 10px; border: 2px solid var(
 .copies .front { background: #3f6fae; color: #fff; }
 .copies .gone { opacity: .3; }
 .wait img { margin-inline: auto; display: block; }
+
+/* 함께 쓰는 무대: 칸, 지도, 판, 도면 */
+.scene { --no: var(--paper); --at: #ff9f9f; --from: #ffe08a; --good: #a9d8b0; --bad: #e98a93; --dim: #d9d6d0; --ka: #ffc4c4; --kb: #b9cdea; --kc: #f0c987; --kd: #cdb9e4; }
+.k-no { --k: var(--no); } .k-at { --k: var(--at); } .k-from { --k: var(--from); } .k-good { --k: var(--good); } .k-bad { --k: var(--bad); } .k-dim { --k: var(--dim); }
+.k-a { --k: var(--ka); } .k-b { --k: var(--kb); } .k-c { --k: var(--kc); } .k-d { --k: var(--kd); }
+.say { padding: 10px 16px; border-top: var(--line); background: var(--paper); text-align: center; font-size: 18px; line-height: 1.45; overflow-wrap: anywhere; }
+.g-board, .g-graph, .g-grid, .g-plot { display: flex; flex-direction: column; min-height: 0; }
+.g-board .host { width: 92px; margin: 14px auto 0; }
+.g-board .rowsof { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px 16px; }
+.g-board h4 { margin: 0 0 4px; font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+.g-board ol { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.g-board li { position: relative; flex: 0 1 calc(100% / var(--wide) - 3px); min-width: 0; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 1px; border: 2px solid var(--ink); border-radius: 9px; background: var(--k); font-size: clamp(12px, 1.5vw, 19px); line-height: 1.15; text-align: center; transition: background .18s; }
+.g-board li b { font-weight: 400; overflow-wrap: anywhere; } .g-board li small { font-size: 12px; color: var(--ink-soft); }
+.g-board li.face img { width: 88%; max-width: 56px; }
+.g-graph svg, .g-plot svg { flex: 1; min-height: 0; width: 100%; }
+.g-graph line { stroke: #a08fa3; stroke-width: 4; } .g-graph marker path { fill: var(--ink); }
+.g-graph text { text-anchor: middle; font: 18px var(--display); fill: var(--ink); }
+.g-graph .edge rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.g-graph .edge:not(.k-no) line { stroke: color-mix(in srgb, var(--k) 72%, var(--ink)); stroke-width: 9; } .g-graph .edge.k-dim line { stroke-width: 3; stroke-dasharray: 5 7; } .g-graph .edge:not(.k-no) rect { fill: var(--k); }
+.g-graph .node > circle { fill: var(--k); stroke: var(--ink); stroke-width: 2.5; } .g-graph .node.k-at > circle { stroke: var(--cheek-deep); stroke-width: 7; }
+.g-graph .node rect { fill: var(--k); stroke: var(--ink); stroke-width: 2; } .g-graph .sub { font-size: 17px; paint-order: stroke; stroke: #eef5ea; stroke-width: 6px; }
+.g-grid ol { flex: 1; min-height: 0; max-width: 100%; margin: 14px auto; padding: 0; list-style: none; display: grid; gap: 2px; background: var(--ink); border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.g-grid li { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; background: var(--k); font-size: clamp(11px, 1.7vw, 22px); line-height: 1; overflow: hidden; transition: background .18s; }
+.g-grid li b { font-weight: 400; } .g-grid li small { position: absolute; bottom: 5%; font-size: 11px; } .g-grid li img { width: 92%; max-height: 100%; object-fit: contain; }
+.g-grid .tl { border-left: 4px solid var(--ink); } .g-grid .tt { border-top: 4px solid var(--ink); } .g-grid .tiny { gap: 1px; } .g-grid .tiny li { font-size: clamp(8px, 1vw, 13px); }
+.g-plot svg { background: #f8fbf5; } .g-plot text { text-anchor: middle; font: 3.4px var(--display); fill: var(--ink); paint-order: stroke; stroke: #f8fbf5; stroke-width: 1px; }
+.g-plot polyline { fill: none; stroke: #a08fa3; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; } .g-plot polyline:not(.k-no) { stroke: color-mix(in srgb, var(--k) 70%, var(--ink)); stroke-width: 1.1; }
+.g-plot polygon { fill: color-mix(in srgb, var(--k) 45%, transparent); stroke: var(--ink); stroke-width: .5; stroke-linejoin: round; }
+.g-plot .dot circle { fill: var(--k); stroke: var(--ink); stroke-width: .45; } .g-plot .ring { fill: none; stroke: color-mix(in srgb, var(--k) 70%, var(--ink)); stroke-width: .6; stroke-dasharray: 1.6 1.2; }

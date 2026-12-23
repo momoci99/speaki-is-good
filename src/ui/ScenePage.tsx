@@ -8,7 +8,7 @@ import { STAGES } from './stages.tsx';
 
 const MOOD = { done: 'laugh', cmp: 'dumb', read: 'calm' } as const;
 
-export default function ScenePage({ hall, scene, scenes, links }: { hall: string; scene: Scene; scenes: Scene[]; links?: readonly (readonly [string, string])[] }) {
+export default function ScenePage({ hall, scene, lessons }: { hall: string; scene: Scene; lessons: { id: string; name: string }[] }) {
   const player = usePlayer<SceneStep<unknown>>(scene.make);
   const Stage = STAGES[scene.stage];
   useEffect(() => {
@@ -16,7 +16,7 @@ export default function ScenePage({ hall, scene, scenes, links }: { hall: string
     player.onStep = () => blip(player.idx / player.last);
     player.onFinish = () => markDone(`${hall}/${scene.id}`);
   }, [player, scene, hall]);
-  return <Lab hall={hall} lesson={scene} lessons={links?.map(([id, name]) => ({ id, name })) ?? scenes} player={player} mood={MOOD}
+  return <Lab hall={hall} lesson={scene} lessons={lessons} player={player} mood={MOOD}
     stage={<div className="scene"><Stage v={player.step.view} /></div>}
     buttons={<button className="btn" onClick={() => { const t = scene.make(); player.load(t.steps, t.happy); }}>{scene.again}</button>} />;
 }
