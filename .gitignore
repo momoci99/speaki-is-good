@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.cache/
+.shots/
+.DS_Store
+# 원본 후보 (사이트는 public/assets 의 가공본만 쓴다)
+image-candidates/
+sound-candidates/
+classic/sounds.js
+classic/speaki.png
+public/assets/voice/
