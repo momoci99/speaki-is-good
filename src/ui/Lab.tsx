@@ -10,7 +10,7 @@ const MOOD: Record<string, Face> = { info: 'calm', cmp: 'dumb', read: 'dumb', sw
 interface Props<S extends BaseStep> {
   hall: string;
   lesson: Lesson;
-  lessons: Lesson[];
+  lessons: { id: string; name: string }[];
   player: Player<S>;
   stage: ReactNode;
   count?: string;

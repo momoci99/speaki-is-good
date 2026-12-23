@@ -1,21 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { faceUrl } from '../lib/assets.ts';
+import { HALLS, LESSONS, mosaic } from '../lib/halls.ts';
 import { calmMotion } from '../lib/player.ts';
 import { useProgress } from '../lib/progress.ts';
 import { makeInput, SORTS, trace, type Sort } from '../lib/sorts.ts';
 import { drawStrips } from '../lib/strips.ts';
 import { Canvas } from './Canvas.tsx';
 import { useFaces } from './useFaces.ts';
-
-const SOON = [
-  { name: '탐색관', face: 'stunned', text: '이불 100채 중 스피키가 숨은 곳 찾기' },
-  { name: '자료구조관', face: 'content', text: '스피키 쌓기, 줄 세우기, 볼따구 가계도' },
-  { name: '그래프관', face: 'sob', text: '미로에서 우는 스피키를 최단 경로로 구출' },
-  { name: '신경망관', face: 'moved', text: '신경망이 스피키의 얼굴을 기억해내는 과정' },
-  { name: '재귀관', face: 'dread', text: '스피키 속의 스피키 속의 스피키' },
-  { name: '최적화관', face: 'plead', text: '배낭에 간식을 가장 알차게 싸는 법' },
-  { name: '문자열관', face: 'shout', text: '"스피키스피키" 속에서 대사 찾기' },
-] as const;
 
 export default function Home() {
   const progress = useProgress();
@@ -51,12 +42,32 @@ export default function Home() {
           <a className="btn main" href="#/sand/gpu">모래 스피키 정상화하기</a>
         </div>
       </div></section>
-      <section className="soon"><div className="wrap">
-        <h2>공사 중인 전시관</h2>
-        <ul>{SOON.map(h => <li key={h.name}><img src={faceUrl(h.face)} alt="" width={92} height={97} loading="lazy" /><div><h3>{h.name}</h3><p>{h.text}</p></div></li>)}</ul>
+      <section className="more"><div className="wrap">
+        <h2>다른 전시관</h2>
+        <ul>{HALLS.map(h => <li key={h.id}>
+          <img src={faceUrl(h.face)} alt="" width={118} height={125} loading="lazy" />
+          <div><h3>{h.name}</h3><p>{h.text}</p>
+            <div className="chips">{h.items.map(i => { const ok = progress.done.includes(`${h.id}/${i.id}`); return <a key={i.id} className={ok ? 'ok' : ''} href={`#/${h.id}/${i.id}`}>{i.name}{ok && <span>완료</span>}</a>; })}</div>
+          </div></li>)}</ul>
       </div></section>
+      <Mine done={progress.done} />
     </main>
   </>;
+}
+
+/** 배운 만큼 조각이 제자리로 돌아오는 스피키 */
+function Mine({ done }: { done: string[] }) {
+  const count = LESSONS.filter(l => done.includes(l)).length, all = count === LESSONS.length;
+  const { teary, laugh } = useFaces('teary', 'laugh'), img = all ? laugh : teary;
+  const next = LESSONS.find(l => !done.includes(l));
+  return <section className="mine"><div className="wrap grid">
+    <div className="stage"><Canvas label={`${LESSONS.length}조각 중 ${count}조각이 제자리에 있는 스피키`} style={{ aspectRatio: '1 / .98' }} draw={cv => { if (img) drawStrips(cv, img, { a: Uint8Array.from(mosaic(done)) }, { marks: false, sweep: all ? 2 : undefined }); }} /></div>
+    <div className="copy">
+      <h2>{all ? '완전 정상화!' : '나의 스피키'}</h2>
+      <p>{all ? '모든 알고리즘을 배웠습니다. 당신 덕분에 스피키가 활짝 웃어요. 고맙습니다!' : `학습 하나를 끝까지 볼 때마다 조각 하나가 제자리로 돌아옵니다. 지금은 ${LESSONS.length}조각 중 ${count}조각이에요.`}</p>
+      <a className="btn main" href={all ? '#/sand/gpu' : `#/${next}`}>{all ? '모래 스피키로 축하하기' : count ? '다음 조각 맞추기' : '첫 조각 맞추기'}</a>
+    </div>
+  </div></section>;
 }
 
 /** 손잡이를 끌면 병합 정렬이 진행되는 첫 화면의 스피키 */

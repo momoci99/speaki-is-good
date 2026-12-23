@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { faceUrl, FACES, type Face } from '../lib/assets.ts';
+import type { LineView, NetView } from '../lib/lessons-nn.ts';
 import type { HanoiView, QueensView } from '../lib/recursion.ts';
 import type { HeapView, QueueView, StackView, TreeView } from '../lib/structures.ts';
 import type { CoinView, MatchView, TableView } from '../lib/tables.ts';
@@ -130,6 +131,48 @@ function Match({ v }: { v: MatchView }) {
   </div>;
 }
 
+function LineFit({ v }: { v: LineView }) {
+  const X = (x: number) => 60 + x * 510, Y = (y: number) => 520 - y * 430;
+  const top = Math.max(...v.history);
+  return <svg className="s-line" viewBox="0 0 600 576" role="img" aria-label="간식 수와 볼따구 크기 그래프">
+    <defs><clipPath id="face"><circle r="24" /></clipPath></defs>
+    <path d="M60 60V520H580" /><text x="580" y="552" textAnchor="end">먹은 간식 →</text><text x="60" y="44">볼따구 크기 ↑</text>
+    {v.miss && v.data.map(([x, y], i) => <line key={i} className="miss" x1={X(x)} x2={X(x)} y1={Y(y)} y2={Y(v.w * x + v.b)} />)}
+    <line className="fit" x1={X(0)} y1={Y(v.b)} x2={X(1)} y2={Y(v.w + v.b)} />
+    {v.data.map(([x, y], i) => <g key={i} transform={`translate(${X(x)} ${Y(y)})`}><circle r="26" /><image href={faceUrl(faceOf(i + 2))} x="-46" y="-37" width="82" height="87" clipPath="url(#face)" /></g>)}
+    <g transform="translate(400 70)"><rect width="180" height="86" rx="12" /><text x="12" y="24">손실 {v.loss.toFixed(4)}</text>
+      <polyline points={v.history.map((l, i) => `${12 + i * 7.8},${76 - (l / top) * 42}`).join(' ')} /></g>
+    <text x="300" y="552" textAnchor="middle">w = {v.w.toFixed(2)}, b = {v.b.toFixed(2)}</text>
+  </svg>;
+}
+
+function Net({ v }: { v: NetView }) {
+  const P: Record<string, [number, number]> = { x0: [80, 180], x1: [80, 400], h0: [300, 180], h1: [300, 400], y: [510, 290] };
+  const n = (x: number | null) => (x === null ? '?' : x.toFixed(2));
+  const edges: [string, string, string, number, number | null][] = [
+    ...[0, 1].flatMap(i => [0, 1].map(j => [`w${i}${j}`, `x${i}`, `h${j}`, v.w[i][j], v.dw[i][j]] as [string, string, string, number, number | null])),
+    ...[0, 1].map(j => [`v${j}`, `h${j}`, 'y', v.v[j], v.dv[j]] as [string, string, string, number, number | null]),
+  ];
+  const nodes: [string, Face, number | null, number | null][] = [
+    ['x0', 'calm', v.x[0], null], ['x1', 'content', v.x[1], null], ['h0', v.dh[0] === null ? 'dumb' : 'annoyed', v.h[0], v.dh[0]], ['h1', v.dh[1] === null ? 'dumb' : 'annoyed', v.h[1], v.dh[1]],
+    ['y', v.loss === null ? 'stunned' : v.loss < 0.05 ? 'laugh' : v.dy === null ? 'worry' : 'sob', v.y, v.dy],
+  ];
+  return <svg className="s-net" viewBox="0 0 600 576" role="img" aria-label="작은 신경망">
+    <defs><clipPath id="node"><circle r="42" /></clipPath></defs>
+    <text x="24" y="46">바라는 답 {v.target}</text><text x="576" y="46" textAnchor="end">{v.loss === null ? `${v.round}번째 도전` : `손실 ${v.loss.toFixed(3)}`}</text>
+    {edges.map(([id, a, b, w]) => <line key={id} className={`${w < 0 ? 'neg' : ''}${v.hot.includes(id) ? ' hot' : ''}`} strokeWidth={3 + Math.abs(w) * 9} x1={P[a][0]} y1={P[a][1]} x2={P[b][0]} y2={P[b][1]} />)}
+    {edges.map(([id, a, b, w, d]) => {
+      const cross = id === 'w01' || id === 'w10', t = cross ? 0.3 : 0.5, x = P[a][0] + (P[b][0] - P[a][0]) * t, y = P[a][1] + (P[b][1] - P[a][1]) * t;
+      return <g key={id} transform={`translate(${x} ${y})`} className={v.hot.includes(id) ? 'hot' : ''}><rect x="-31" y="-14" width="62" height={d === null ? 26 : 45} rx="10" /><text y="5" textAnchor="middle">{n(w)}</text>{d !== null && <text className="blame" y="24" textAnchor="middle">{n(d)}</text>}</g>;
+    })}
+    {nodes.map(([id, face, val, d]) => <g key={id} transform={`translate(${P[id]})`} className={v.hot.includes(id) ? 'hot node' : 'node'}>
+      <circle r="45" /><image href={faceUrl(face)} x="-80" y="-64" width="142" height="150" clipPath="url(#node)" />
+      <rect x="-32" y="30" width="64" height="27" rx="12" /><text y="49" textAnchor="middle">{n(val)}</text>
+      {d !== null && <text className="blame" y="-54" textAnchor="middle">책임 {n(d)}</text>}</g>)}
+    <text x="24" y="546">보라 선은 양수, 주황 선은 음수, 굵을수록 셈</text>
+  </svg>;
+}
+
 export const STAGES: Record<string, ComponentType<{ v: any }>> = {
-  stack: Stack, queue: Queue, tree: Tree, heap: Heap, hanoi: Hanoi, queens: Queens, table: Table, coins: Change, match: Match,
+  stack: Stack, queue: Queue, tree: Tree, heap: Heap, hanoi: Hanoi, queens: Queens, table: Table, coins: Change, match: Match, line: LineFit, net: Net,
 };

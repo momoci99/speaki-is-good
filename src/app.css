@@ -67,11 +67,18 @@ main h2 { font-size: clamp(32px, 4vw, 46px); }
 .grains h2 { font-size: clamp(36px, 5.4vw, 70px); letter-spacing: -.02em; }
 .grains p { margin: 14px 0 24px; max-width: 28em; font-size: 18px; }
 .grains .btn { color: var(--ink); }
-.soon { background: var(--mint-deep); }
-.soon ul { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 28px; }
-.soon li { display: flex; gap: 14px; align-items: center; }
-.soon h3 { font-size: 21px; }
-.soon p { font-size: 15px; line-height: 1.5; }
+.more { background: var(--mint-deep); }
+.more ul { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 32px 40px; }
+.more li { display: flex; gap: 18px; align-items: flex-start; min-width: 0; }
+.more li > img { flex: none; }
+.more h3 { font-size: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips a { padding: 9px 15px; border: var(--line); border-radius: 99px; background: var(--paper); font: 16px/1.3 var(--display); text-decoration: none; }
+.chips a:hover { background: var(--cheek); }
+.chips .ok { background: var(--ink); color: var(--paper); }
+.chips .ok:hover { color: var(--ink); }
+.chips span { margin-left: 7px; font-size: 13px; opacity: .8; }
+@media (min-width: 900px) { .mine .grid { grid-template-columns: minmax(0, 460px) 1fr; } }
 
 /* 학습 페이지 */
 nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; }
@@ -123,7 +130,7 @@ dd { margin: 0; font-weight: 600; text-align: right; }
 .sand { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .grain { aspect-ratio: 1; max-height: 82vh; margin-inline: auto; }
 .grain canvas { height: 100%; image-rendering: pixelated; }
-.grab { cursor: grab; touch-action: none; }
+.grab { cursor: grab; }
 .grab:active { cursor: grabbing; }
 .side { display: grid; gap: 16px; }
 .huge { font: 52px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
@@ -259,3 +266,24 @@ input[type=number] { min-height: 40px; padding: 4px 10px; border: 2px solid var(
   .cushion img { width: 62px; } .s-coins .line img { width: 58px; } .coins i { width: 32px; font-size: 16px; } .s-coins li { font-size: 15px; } .s-coins h3 { font-size: 22px; }
   .s-table td { height: 34px; min-width: 24px; font-size: 15px; } .s-table th { font-size: 12px; padding: 2px; } .seat small { font-size: 12px; bottom: -19px; } .mid, .s-match { font-size: 14px; } .s-hanoi ol { font-size: 13px; padding: 10px 14px; }
 }
+
+/* 신경망관 */
+.s-line, .s-net { display: block; width: 100%; height: 100%; font: 19px var(--display); }
+.s-line text, .s-net text { fill: var(--ink); }
+.s-line path { fill: none; stroke: var(--ink); stroke-width: 3; }
+.s-line circle, .s-line rect, .s-net rect, .s-net circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.s-line .fit { stroke: var(--cheek-deep); stroke-width: 8; stroke-linecap: round; }
+.s-line .miss { stroke: #3f6fae; stroke-width: 5; stroke-dasharray: 7 5; }
+.s-line polyline { fill: none; stroke: var(--cheek-deep); stroke-width: 3; }
+.s-net line { stroke: #8d74a3; opacity: .55; } .s-net line.neg { stroke: #d98c4a; } .s-net line.hot { opacity: 1; }
+.s-net .hot rect, .s-net .hot > circle { stroke: var(--cheek-deep); stroke-width: 5; }
+.s-net g text { font-size: 17px; } .s-net g .blame { fill: var(--cheek-deep); }
+.peak { aspect-ratio: 1 / .9; background: linear-gradient(#dcebf5, #f7efe6); cursor: grab; touch-action: none; }
+.lab .hint { margin-top: 10px; }
+.tools.three { grid-template-columns: repeat(4, 1fr); }
+.hill .controls { margin-top: 16px; }
+.dream { position: relative; }
+.dream > canvas { aspect-ratio: 1; }
+.dream figure { position: absolute; right: 12px; bottom: 12px; width: 21%; margin: 0; border: var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); text-align: center; font: 14px/1.6 var(--display); }
+@media (max-width: 480px) { .tools .btn { font-size: 14px; } }
+.link { padding: 0; background: none; border: 0; text-decoration: underline; cursor: pointer; color: var(--cheek-deep); }
