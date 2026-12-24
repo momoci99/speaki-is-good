@@ -11,3 +11,4 @@ classic/speaki.png
 public/assets/voice/
 .vercel
 .env*.local
+*.local.md
