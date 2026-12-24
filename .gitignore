@@ -9,3 +9,5 @@ sound-candidates/
 classic/sounds.js
 classic/speaki.png
 public/assets/voice/
+.vercel
+.env*.local
