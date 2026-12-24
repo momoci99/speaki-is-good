@@ -174,7 +174,7 @@ export default function GraphPage({ id }: { id: string }) {
         {TOOLS.map(([v, name]) => <button key={v} className="btn" aria-pressed={tool === v} onClick={() => setTool(v)}>{name}</button>)}
         <button className="btn" onClick={() => change(makeMaze('field'))}>빈 들판</button>
       </div>
-      <p className="hint">미로 위를 끌면 그려집니다. 두 스피키도 끌어서 옮길 수 있어요. 진흙은 한 칸에 비용이 5입니다. 키보드로는 미로를 고른 뒤 화살표로 옮기고 스페이스로 칠합니다.</p>
+      <p className="hint">미로 위를 끌면 그려져요. 두 스피키도 끌어서 옮길 수 있어요. 진흙은 한 칸에 비용이 5이에요. 키보드로는 미로를 고른 뒤 화살표로 옮기고 스페이스로 칠해요.</p>
       <table className="versus">
         <thead><tr><th>같은 미로에서</th><th>칸 수</th><th>비용</th><th>둘러봄</th></tr></thead>
         <tbody>{results.map(({ g, r }) => (

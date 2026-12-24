@@ -102,7 +102,7 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
                   <button className="btn main" onClick={() => p.answer(false)}>아니요</button>
                 </div>
               </> : p.verdict !== null &&
-                <p className="q">{p.verdict ? '정답이에요!' : `흐엥, 틀렸어요. 답은 "${step.ask?.yes ? '네' : '아니요'}"예요.`}</p>}
+                <p className="q">{p.verdict ? '맞혔어요! 간식 하나 드릴게요!' : `흐엥, 틀렸어요. 답은 "${step.ask?.yes ? '네' : '아니요'}"예요.`}</p>}
             </div>
           </div>
           <pre ref={code}>{lesson.code.map((line, i) => <code key={i} className={i === step.line ? 'on' : ''}>{line || ' '}</code>)}</pre>
@@ -118,12 +118,12 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
 
       <section className="learn">
         <div>
-          <h2>어떻게 하나요</h2>
+          <h2>어떻게 하는 거예요?</h2>
           <p>{lesson.story}</p>
           <ol>{lesson.idea.map(i => <li key={i}>{i}</li>)}</ol>
         </div>
         <div>
-          <h2>얼마나 걸리나요</h2>
+          <h2>얼마나 걸려요?</h2>
           <dl>{lesson.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <p>{lesson.when}</p>
         </div>

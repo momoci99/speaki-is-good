@@ -406,5 +406,10 @@ input[type=number] { min-height: 40px; padding: 4px 10px; border: 2px solid var(
 .poster { display: grid; place-items: end center; padding-top: 14px; } .poster img { width: 70%; height: auto; display: block; } .p0 { background: #ffd6d6; } .p1 { background: #d3e1f4; } .p2 { background: #fbe9bb; } .p3 { background: #e2d6f1; } .txt h2 { font-size: 22px; } .hallpage { padding-bottom: 60px; } .after { margin-top: 26px; text-align: center; }
 @media (max-width: 760px) { .lobby { flex-wrap: wrap; gap: 8px 16px; } .lobby > svg { width: 42%; } .lobby > div { order: 3; flex-basis: 100%; } .txt h2 { font-size: 19px; } }
 /* 화면 전환: 누른 건물에서 동그랗게 열린다 */
-::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: iris .5s cubic-bezier(.3, 0, .2, 1); mix-blend-mode: normal; } @keyframes iris { from { clip-path: circle(0 at var(--px, 50vw) var(--py, 45vh)); } to { clip-path: circle(150vmax at var(--px, 50vw) var(--py, 45vh)); } }
+::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: iris .35s cubic-bezier(.3, 0, .2, 1); mix-blend-mode: normal; } @keyframes iris { from { clip-path: circle(0 at var(--px, 50vw) var(--py, 45vh)); } to { clip-path: circle(150vmax at var(--px, 50vw) var(--py, 45vh)); } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-new(root) { animation: none; } }
+.g-board .arrow { flex: 0 0 auto; padding: 0; border: 0; background: none; } .g-board .word { flex: 0 1 auto; padding: 4px 10px; }
+.g-board li:not(.word) b { overflow-wrap: normal; }
+.g-board.many .host { width: 19%; margin-top: 10px; } .g-board.many .rowsof { gap: 7px; padding-block: 6px; } .g-board.many h4 { margin: 0 0 1px; font-size: 15px; line-height: 1.3; } .g-board.many li { min-height: 38px; font-size: clamp(12px, 1.5vw, 19px); }
+.g-board.many .line:not(:has(h4)) ol { justify-content: flex-start; } .g-board.many .word { flex-shrink: 0; }
+::view-transition { pointer-events: none; }

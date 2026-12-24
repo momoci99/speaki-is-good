@@ -10,7 +10,7 @@ export class Guard extends Component<{ children: ReactNode }, { failed: boolean 
     if (!this.state.failed) return this.props.children;
     return <div className="wrap wait" role="alert">
       <img src={faceUrl('sob')} alt="" width={118} height={125} />
-      <p>흐엥, 페이지를 불러오지 못했어요.</p>
+      <p>흐엥, 페이지를 못 가져왔어요. 다시 한번만 눌러주세요!</p>
       <p><button className="btn main" onClick={() => location.reload()}>새로고침</button> <a className="btn" href="#/">처음으로</a></p>
     </div>;
   }

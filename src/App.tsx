@@ -46,9 +46,10 @@ export function App() {
     const change = () => {
       const go = () => { flushSync(() => setHash(location.hash)); scrollTo(0, 0); };
       if (!document.startViewTransition || calmMotion()) { go(); return; }
-      const t = document.startViewTransition(go);
+      const t = document.startViewTransition(go), skip = () => t.skipTransition(); // 급하면 바로 넘긴다
+      addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
       // 빨리 연달아 옮기면 앞의 전환이 취소된다. 화면은 이미 바뀌었으니 괜찮다.
-      t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { document.documentElement.style.removeProperty('--px'); document.documentElement.style.removeProperty('--py'); });
+      t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); document.documentElement.style.removeProperty('--px'); document.documentElement.style.removeProperty('--py'); });
     };
     addEventListener('hashchange', change);
     return () => removeEventListener('hashchange', change);
@@ -61,7 +62,7 @@ export function App() {
   }, [hall, title]);
   useEffect(() => { document.title = title ? `${title} | ${NAME}` : NAME; }, [title]);
   return <>
-    <Guard key={hash}><Suspense fallback={<div className="wrap wait">스피키가 뛰어오는 중</div>}>{page}</Suspense></Guard>
+    <Guard key={hash}><Suspense fallback={<div className="wrap wait">스피키가 뛰어오고 있어요!</div>}>{page}</Suspense></Guard>
     <footer><div className="wrap">
       <p>비영리 비공식 팬 사이트입니다. 에피드게임즈가 만들거나 보증하지 않았습니다.</p>
       <p>「트릭컬 리바이브」와 캐릭터 스피키의 권리는 에피드게임즈(EPID Games)에 있습니다. 스피키 그림은 2차 창작물입니다.</p>

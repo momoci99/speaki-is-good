@@ -106,13 +106,13 @@ export default function PaintPage() {
     : db < 17 ? ['dumb', '분홍색... 그리고 어두운 게 있었던 것 같아요.']
     : db < 21 ? ['stunned', '어? 누구 얼굴 같은데요?']
     : db < 25 ? ['plead', '스피키다! 표정까지 기억나기 시작했어요.']
-    : ['laugh', '이제 눈 감고도 그릴 수 있어요. 그림 파일이 아니라 숫자들로 외운 겁니다!'];
+    : ['laugh', '이제 눈 감고도 그릴 수 있어요. 그림 파일이 아니라 숫자들로 외운 거예요!'];
   const params = (() => { let p = 0, prev = fourier ? 128 : 2; for (let i = 0; i < depth; i++) { p += (prev + 1) * width; prev = width; } return p + (prev + 1) * 3; })();
 
   return (
     <div className="wrap">
       <Nav><NnNav id="paint" /></Nav>
-      <header className="title"><h1>스피키 기억하기</h1><p>신경망이 스피키의 얼굴을 외우는 순간</p></header>
+      <header className="title"><h1>스피키 기억하기</h1><p>신경망이 스피키 얼굴을 외워요. 까먹지 마세요!</p></header>
       <div className="lab">
         <section>
           <div className="stage dream">
@@ -125,7 +125,7 @@ export default function PaintPage() {
             <button className="btn" disabled={!look.steps || !!error} aria-pressed={big} onClick={() => { setRunning(false); live.current.running = false; live.current.big = true; setBig(true); }}>크게 그리기</button>
           </div>
           <p className="count">{look.steps.toLocaleString('ko-KR')}걸음, 손실 {look.loss.toFixed(4)}{look.kind && `, ${look.kind === 'gpu' ? '내 GPU 사용' : 'CPU로 작게'}`}</p>
-          {big && !running && <p className="hint">원본은 {SIDE}×{SIDE}픽셀인데 더 크게 그렸습니다. 신경망은 픽셀이 아니라 "위치 → 색"이라는 규칙을 외웠기 때문에, 픽셀 사이의 색도 지어낼 수 있어요.</p>}
+          {big && !running && <p className="hint">원본은 {SIDE}×{SIDE}픽셀인데 더 크게 그렸어요. 신경망은 픽셀이 아니라 "위치 → 색"이라는 규칙을 외웠기 때문에, 픽셀 사이의 색도 지어낼 수 있어요.</p>}
         </section>
         <section>
           <div className="talk"><img src={faceUrl(mood)} alt="" width={118} height={125} /><div className="bubble"><p>{words}</p></div></div>
@@ -144,16 +144,16 @@ export default function PaintPage() {
       </div>
       <section className="learn">
         <div>
-          <h2>무슨 일이 일어나나요</h2>
-          <p>신경망에 픽셀의 위치 (x, y)를 넣으면 색 (r, g, b)이 나옵니다. 처음엔 아무 색이나 말하다가, 원본과 비교해 틀린 만큼 역전파로 고칩니다. 앞에서 배운 세 가지가 전부 여기서 돌아갑니다.</p>
-          <p>지금 설정에서 숫자는 {params.toLocaleString('ko-KR')}개{look.kind === 'cpu' && '(CPU에서는 더 적게)'}입니다. 스피키는 이 숫자들 안에 녹아 있습니다.</p>
+          <h2>무슨 일이 일어나고 있어요?</h2>
+          <p>신경망에 픽셀의 위치 (x, y)를 넣으면 색 (r, g, b)이 나와요. 처음엔 아무 색이나 말하다가, 원본과 비교해 틀린 만큼 역전파로 고쳐요. 앞에서 배운 세 가지가 전부 여기서 돌아가요.</p>
+          <p>지금 설정에서 숫자는 {params.toLocaleString('ko-KR')}개{look.kind === 'cpu' && '(CPU에서는 더 적게)'}이에요. 스피키는 이 숫자들 안에 녹아 있어요.</p>
         </div>
         <div>
-          <h2>무엇을 해볼까요</h2>
+          <h2>이것도 해보세요!</h2>
           <ol>
-            <li>물결 안경을 벗겨 보세요. 위치만 그대로 넣으면 흐릿한 얼룩에서 잘 벗어나지 못합니다.</li>
+            <li>물결 안경을 벗겨 보세요. 위치만 그대로 넣으면 흐릿한 얼룩에서 잘 벗어나지 못해요.</li>
             <li>학습률을 0.1 이상으로 올려 무너지는 모습을 보세요.</li>
-            <li>뉴런을 4개로 줄여 보세요. 외울 자리가 모자랍니다.</li>
+            <li>뉴런을 4개로 줄여 보세요. 외울 자리가 모자라요.</li>
             <li>충분히 배운 뒤 "크게 그리기"를 눌러 보세요.</li>
           </ol>
         </div>

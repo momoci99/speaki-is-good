@@ -16,14 +16,14 @@ const EXTRA: Record<string, { face: Face; tagline: string }> = { hill: { face: '
 export default function HallPage({ id }: { id: string }) {
   const { done, best } = useProgress(), hall = HALLS.find(h => h.id === id);
   const all = [...(SCENES[id] ?? []), ...(id === 'graph' ? GRAPHS : []), ...(id === 'search' ? SEARCHES : [])];
-  const info = id === 'sort' ? { name: '정렬관', text: '썰린 스피키를 고치는 곳', face: 'teary' as Face } : id === 'play' ? { name: '오락실', text: '간식을 벌면서 노는 곳', face: 'delight' as Face } : hall!;
+  const info = id === 'sort' ? { name: '정렬관', text: '썰린 스피키를 고치는 곳이에요!', face: 'teary' as Face } : id === 'play' ? { name: '오락실', text: '간식을 벌면서 노는 곳이에요!', face: 'delight' as Face } : hall!;
   const items = id === 'sort' ? SORTS : id === 'play' ? GAMES : hall!.items.map(i => { const l = all.find(x => x.id === i.id); return { id: i.id, name: i.name, ...(l ? { face: l.face, tagline: l.tagline } : EXTRA[i.id]) }; });
   const got = items.filter(i => done.includes(`${id}/${i.id}`)).length, clear = got === items.length && id !== 'play';
   return <div className="wrap hallpage">
     <Nav><Purse /></Nav>
     <header className="lobby">
       <svg viewBox="-100 -176 200 190" aria-hidden="true"><Building id={id} /></svg>
-      <div><h1>{info.name}</h1><p>{info.text}{/[.!?]$/.test(info.text) ? '' : '이에요!'}</p>{id !== 'play' && <><progress max={items.length} value={got} aria-label="배운 만큼" /><p>{clear ? '전부 배웠어요! 스피키가 뽀뽀해 줄게요.' : `${items.length}개 중에 ${got}개 배웠어요.`}</p></>}</div>
+      <div><h1>{info.name}</h1><p>{info.text}</p>{id !== 'play' && <><progress max={items.length} value={got} aria-label="배운 만큼" /><p>{clear ? '전부 배웠어요! 스피키가 뽀뽀해 줄게요.' : `${items.length}개 중에 ${got}개 배웠어요.`}</p></>}</div>
       <Living face={clear ? 'laugh' : info.face} size={150} />
     </header>
     <ul className="cards">{items.map((s, k) => { const ok = done.includes(`${id}/${s.id}`); return <li key={s.id}><a href={`#/${id}/${s.id}`}>

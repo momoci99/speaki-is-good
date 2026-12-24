@@ -44,7 +44,7 @@ export default function SandPage({ id }: { id: string }) {
 
     const fail = (e: unknown) => {
       if (!live) return;
-      console.warn('모래를 다루지 못했습니다.', e);
+      console.warn('모래를 다루지 못했어요.', e);
       live = false;
       go.current = false;
       cancelAnimationFrame(raf);
@@ -54,7 +54,7 @@ export default function SandPage({ id }: { id: string }) {
       const pics = await makePictures();
       if (!live) return;
       if (onGpu) {
-        try { sand = await GpuSand.create(canvas, side, pics); } catch (e) { console.warn('GPU 정렬을 준비하지 못했습니다.', e); }
+        try { sand = await GpuSand.create(canvas, side, pics); } catch (e) { console.warn('GPU 정렬을 준비하지 못했어요.', e); }
         if (!live) { sand?.destroy(); return; }
         if (!sand) {
           // 이 크기가 버거우면 한 단계 낮춰 보고, 그래도 안 되면 안내한다.
@@ -191,10 +191,10 @@ export default function SandPage({ id }: { id: string }) {
           {SORTS.filter(s => BULK[s.id]).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </Nav>
-      <header className="title"><h1>모래 스피키</h1><p>{onGpu ? '픽셀 하나하나가 조각입니다' : `${josa(sort!.name, '으로')} 픽셀을 맞춥니다`}</p></header>
+      <header className="title"><h1>모래 스피키</h1><p>{onGpu ? '픽셀 하나하나가 조각이에요' : `${josa(sort!.name, '으로')} 픽셀을 맞춰요`}</p></header>
       <div className="sand">
         <section>
-          <div className={`stage grain${onGpu ? ' grab' : ''}`} ref={box} tabIndex={onGpu ? 0 : undefined} role={onGpu ? 'group' : undefined} aria-label={onGpu ? '모래 스피키. 더하기와 빼기로 확대하고 화살표로 움직입니다' : undefined} />
+          <div className={`stage grain${onGpu ? ' grab' : ''}`} ref={box} tabIndex={onGpu ? 0 : undefined} role={onGpu ? 'group' : undefined} aria-label={onGpu ? '모래 스피키. 더하기와 빼기로 확대하고 화살표로 움직여요' : undefined} />
         </section>
         <section className="side">
           <p className="huge">{count(side)}<small>조각</small></p>
@@ -207,7 +207,7 @@ export default function SandPage({ id }: { id: string }) {
               {{ failed: '다시 만들기', loading: '모래 뿌리는 중', ready: progress ? '계속' : '정상화 시작', sorting: '멈춤', done: '다시 흩뿌리기' }[status]}
             </button>
           )}
-          {status === 'failed' && <p role="alert">흐엥, 모래를 쏟았어요. 그림을 못 받았거나 GPU 연결이 끊겼습니다. 조각 수를 줄여보는 것도 좋아요.</p>}
+          {status === 'failed' && <p role="alert">흐엥, 모래를 쏟았어요. 그림을 못 받았거나 GPU 연결이 끊겼어요. 조각 수를 줄여보는 것도 좋아요.</p>}
           <progress max={1} value={progress} aria-label="정렬 진행" />
           <div className="opts one">
             <label>조각 수
@@ -220,20 +220,20 @@ export default function SandPage({ id }: { id: string }) {
             <button className="btn" onClick={() => look({ x: 0.52, y: 0.4, span: 0.12 })}>눈동자 확대</button>
             <button className="btn" onClick={() => look(WHOLE)}>전체 보기</button>
           </div>}
-          {onGpu && <p className="hint">휠이나 두 손가락으로 확대하고, 끌어서 움직여 보세요. 키보드는 +, -, 화살표입니다. 스피키는 더 작은 스피키들로 이루어져 있습니다.</p>}
+          {onGpu && <p className="hint">휠이나 두 손가락으로 확대하고, 끌어서 움직여 보세요. 키보드는 +, -, 화살표예요. 스피키는 더 작은 스피키들로 이루어져 있어요.</p>}
         </section>
       </div>
       <section className="learn">
         {onGpu ? <>
           <div>
-            <h2>어떻게 이렇게 빠른가요</h2>
-            <p>바이토닉 정렬은 <b>누구와 누구를 비교할지가 처음부터 정해져 있습니다.</b> 앞의 결과를 기다릴 필요가 없으니, 겹치지 않는 짝 {(side * side / 2).toLocaleString('ko-KR')}쌍을 GPU가 한 단계에 모두 비교합니다.</p>
-            <p>그런 단계를 {passes}번만 거치면 {count(side)}조각이 모두 제자리를 찾습니다.</p>
+            <h2>어떻게 이렇게 빨라요?</h2>
+            <p>바이토닉 정렬은 <b>누구와 누구를 비교할지가 처음부터 정해져 있어요.</b> 앞의 결과를 기다릴 필요가 없으니, 겹치지 않는 짝 {(side * side / 2).toLocaleString('ko-KR')}쌍을 GPU가 한 단계에 모두 비교해요.</p>
+            <p>그런 단계를 {passes}번만 거치면 {count(side)}조각이 모두 제자리를 찾아요.</p>
           </div>
           <div>
-            <h2>왜 작은 스피키가 보이나요</h2>
-            <p>조각의 자리를 Z자 곡선으로 놓았기 때문입니다. 정렬된 묶음은 네모난 구역에 모이고, 그 안의 조각들은 스피키 전체에서 골고루 뽑혀 왔습니다. 그래서 묶음마다 거친 스피키가 한 마리씩 나타납니다.</p>
-            <p>두 묶음이 합쳐질 때마다 스피키는 절반으로 줄고, 두 배로 선명해집니다. 가로로 먼저 합쳐질 때는 드러눕습니다.</p>
+            <h2>왜 꼬마 스피키가 보여요?</h2>
+            <p>조각의 자리를 Z자 곡선으로 놓았기 때문이에요. 정렬된 묶음은 네모난 구역에 모이고, 그 안의 조각들은 스피키 전체에서 골고루 뽑혀 왔어요. 그래서 묶음마다 거친 스피키가 한 마리씩 나타나요.</p>
+            <p>두 묶음이 합쳐질 때마다 스피키는 절반으로 줄고, 두 배로 선명해져요. 가로로 먼저 합쳐질 때는 드러누워요.</p>
           </div>
         </> : <>
           <div>
@@ -242,10 +242,10 @@ export default function SandPage({ id }: { id: string }) {
             <p><a href={`#/sort/${id}`}>한 단계씩 배우러 가기</a></p>
           </div>
           <div>
-            <h2>왜 이만큼만 되나요</h2>
+            <h2>왜 이만큼만 돼요?</h2>
             {BULK[id].slow
-              ? <p>평균 O(n²)이라 조각이 4배가 되면 일은 16배가 됩니다. 1,677만 조각이면 비교가 약 140조 번이라, 1초에 1억 번씩 해도 보름이 넘게 걸립니다.</p>
-              : <p>CPU는 조각을 하나씩 차례로 옮깁니다. 조각이 4배가 되면 일도 4배 남짓 늘어, 100만 조각까지는 화면을 보며 할 만합니다. 그 위는 GPU의 몫입니다.</p>}
+              ? <p>평균 O(n²)이라 조각이 4배가 되면 일은 16배가 돼요. 1,677만 조각이면 비교가 약 140조 번이라, 1초에 1억 번씩 해도 보름이 넘게 걸려요.</p>
+              : <p>CPU는 조각을 하나씩 차례로 옮겨요. 조각이 4배가 되면 일도 4배 남짓 늘어, 100만 조각까지는 화면을 보며 할 만해요. 그 위는 GPU의 몫이에요.</p>}
           </div>
         </>}
       </section>

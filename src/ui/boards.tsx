@@ -5,12 +5,14 @@ import type { BoardView, GraphView, GridView, PlotView } from '../lib/views.ts';
 const Say = ({ text }: { text?: string }) => (text === undefined ? null : <p className="say">{text}</p>);
 
 function Board({ v }: { v: BoardView }) {
+  // 줄마다 칸 수가 같으면 표처럼 세로로 맞춘다
+  const table = v.rows.length > 1 && v.rows.every(r => r.cells.length === v.rows[0].cells.length);
   const wide = Math.max(...v.rows.map(r => r.cells.length));
-  return <div className="g-board">
+  return <div className={`g-board${v.rows.length > 3 ? ' many' : ''}`}>
     {v.face && <img className="host" src={faceUrl(v.face)} alt="" />}
     <div className="rowsof">{v.rows.map((r, i) => <div key={i} className="line">
       {r.name !== undefined && <h4>{r.name}</h4>}
-      <ol style={{ ['--wide' as string]: Math.max(7, wide) }}>{r.cells.map((c, j) => <li key={j} className={`k-${c.k || 'no'}${c.f ? ' face' : ''}`}>
+      <ol style={{ ['--wide' as string]: Math.max(7, wide) }}>{r.cells.map((c, j) => <li key={j} className={`k-${c.k || 'no'}${c.f ? ' face' : ''}${c.t === '→' ? ' arrow' : !table && String(c.t).length > 3 && r.cells.length < 10 ? ' word' : ''}`}>
         {c.f && <img src={faceUrl(c.f)} alt="" />}<b>{c.t}</b>{c.s !== undefined && <small>{c.s}</small>}</li>)}</ol>
     </div>)}</div>
     <Say text={v.say} />
