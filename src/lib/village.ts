@@ -13,12 +13,12 @@ function tall(): Town {
   const list = ['sort', 'search', 'data', 'graph', 'play', 'recursion', 'optimize', 'home', 'string', 'nn', 'math', 'geometry', 'ai', 'sand'], at: Town['at'] = {}, nodes: Spot[] = [], door: Town['door'] = {}, roads: Town['roads'] = [];
   list.forEach((id, i) => {
     const row = i >> 1, right = i % 2;
-    if (!right) { nodes.push({ x: 310 + (row % 2 ? 22 : -22), y: 226 + row * 198 }); if (row) roads.push([(row - 1) * 3, row * 3]); }
-    at[id] = { x: right ? 470 : 150, y: 190 + row * 198 + (right ? 16 : 0) };
+    if (!right) { nodes.push({ x: 310 + (row % 2 ? 22 : -22), y: 226 + row * 232 }); if (row) roads.push([(row - 1) * 3, row * 3]); }
+    at[id] = { x: right ? 470 : 150, y: 190 + row * 232 + (right ? 16 : 0) };
     door[id] = nodes.push({ x: at[id].x, y: at[id].y + 22 }) - 1;
     roads.push([row * 3, door[id]]);
   });
-  return { w: 620, h: 1490, at, nodes, roads, door };
+  return { w: 620, h: 1694, at, nodes, roads, door };
 }
 export const TOWNS = { wide: wide(), tall: tall() };
 
