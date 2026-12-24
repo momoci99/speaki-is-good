@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { faceUrl, VOICES, type Face } from '../lib/assets.ts';
+import { VOICES, type Face } from '../lib/assets.ts';
 import { getSound, loadVoice, setVolume, unlock } from '../lib/audio.ts';
 import type { Lesson } from '../lib/lesson.ts';
 import type { BaseStep, Player } from '../lib/player.ts';
+import { burst } from './burst.ts';
+import { Living } from './Living.tsx';
 import { Nav } from './Nav.tsx';
 
 const MOOD: Record<string, Face> = { info: 'calm', cmp: 'dumb', read: 'dumb', swap: 'ouch', set: 'happy' };
@@ -59,6 +61,10 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
     : p.idx === 0 ? 'worry'
     : { ...MOOD, ...mood }[step.kind] ?? 'calm';
 
+  // 끝까지 보면 간식이 터진다. 끌어서 맨 뒤로 간 것은 세지 않는다.
+  const stageBox = useRef<HTMLDivElement>(null), partying = p.ended && p.happy && p.sweep >= 0;
+  useEffect(() => { if (partying) burst(stageBox.current); }, [partying]);
+
   const at = lessons.findIndex(l => l.id === lesson.id);
   const near = (d: number) => lessons[(at + d + lessons.length) % lessons.length];
 
@@ -73,7 +79,7 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
 
       <div className="lab">
         <section aria-label="무대">
-          <div className={`stage${p.ended && p.happy ? ' joy' : ''}`}>{stage}</div>
+          <div ref={stageBox} className={`stage${p.ended && p.happy ? ' joy' : ''}`}>{stage}</div>
           <input className="seek" type="range" aria-label="진행 위치" min={0} max={p.last} value={p.idx} onChange={e => p.seek(+e.target.value)} />
           <div className="controls">
             <button className="btn" onClick={p.back} disabled={p.idx === 0}>이전</button>
@@ -86,7 +92,7 @@ export function Lab<S extends BaseStep>({ hall, lesson, lessons, player: p, stag
 
         <section aria-label="해설">
           <div className="talk">
-            <img src={faceUrl(face)} alt="" width={118} height={125} />
+            <Living face={face} />
             <div className="bubble" aria-live={p.playing && !p.asking && p.verdict === null ? 'off' : 'polite'}>
               <p>{step.note}</p>
               {p.asking ? <>
