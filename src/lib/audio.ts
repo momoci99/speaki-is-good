@@ -7,7 +7,11 @@ let clip: Clip | null = null;
 let wanted = VOICES[0].id;
 let volume = 0.5;
 let last = 0;
-let full: AudioBufferSourceNode | null = null;
+
+interface Voice { src: AudioBufferSourceNode; env: GainNode }
+const MAX_VOICES = 4;
+const FADE = 0.12;
+const voices: Voice[] = []; // 지금 울리는 음성, 오래된 것부터
 
 // 브라우저 정책상 클릭 같은 조작 안에서 처음 불러야 소리가 난다.
 export function unlock() {
@@ -15,7 +19,8 @@ export function unlock() {
     ac = new AudioContext();
     master = ac.createGain();
     master.gain.value = volume;
-    master.connect(ac.destination);
+    // 음성이 겹쳐도 소리가 찢어지지 않게 누른다
+    master.connect(ac.createDynamicsCompressor()).connect(ac.destination);
     if (wanted) void loadVoice(wanted);
   }
   void ac.resume();
@@ -72,18 +77,27 @@ export function blip(where: number) {
   }
 }
 
-export function hush() {
-  full?.stop();
-  full = null;
+function fade(v: Voice) {
+  const t = ac!.currentTime;
+  v.env.gain.setValueAtTime(1, t);
+  v.env.gain.linearRampToValueAtTime(0, t + FADE);
+  v.src.stop(t + FADE);
 }
 
-/** 온전한 음성을 한 번 재생하고 길이(초)를 돌려준다. */
+/** 울리는 음성을 모두 부드럽게 멈춘다. 페이지를 떠나거나 되감을 때만 쓴다. */
+export function hush() {
+  voices.splice(0).forEach(fade);
+}
+
+/** 온전한 음성을 한 번 재생하고 길이(초)를 돌려준다. 앞서 울리던 음성은 끊지 않고 겹친다. */
 export function cry() {
-  hush();
   if (!ac || !clip) return 0.9;
-  full = ac.createBufferSource();
-  full.buffer = clip.buf;
-  full.connect(master);
-  full.start(0, clip.from, clip.len);
+  if (voices.length >= MAX_VOICES) fade(voices.shift()!);
+  const v: Voice = { src: ac.createBufferSource(), env: ac.createGain() };
+  v.src.buffer = clip.buf;
+  v.src.connect(v.env).connect(master);
+  v.src.onended = () => { const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); v.env.disconnect(); };
+  v.src.start(0, clip.from, clip.len);
+  voices.push(v);
   return clip.len;
 }

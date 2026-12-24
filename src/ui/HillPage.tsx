@@ -29,7 +29,6 @@ export default function HillPage() {
   const home = useRef(start);
 
   const reset = (p: [number, number]) => {
-    hush();
     run.current = null;
     home.current = p;
     setStart(p);
@@ -77,7 +76,6 @@ export default function HillPage() {
 
   const go = () => {
     unlock();
-    hush();
     const r = roll(...start, rate, momentum);
     run.current = { ...r, at: 0, spin: 0, over: false };
     scene.current?.setFace('ouch');

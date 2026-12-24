@@ -61,7 +61,6 @@ export class Player<S extends BaseStep> {
   }
 
   load(steps: S[], happy = true) {
-    hush();
     this.steps = steps;
     this.happy = happy;
     this.pickQuiz();
@@ -113,7 +112,7 @@ export class Player<S extends BaseStep> {
   toggle = () => {
     unlock();
     const again = this.ended;
-    if (again) { hush(); this.rewind(); }
+    if (again) this.rewind();
     this.playing = again || !this.playing;
     this.emit();
   };
