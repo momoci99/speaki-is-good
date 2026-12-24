@@ -52,14 +52,17 @@ function trim(buf: AudioBuffer): Clip {
   return a >= b ? { buf, from: 0, len: buf.duration } : { buf, from: a / buf.sampleRate, len: (b - a) / buf.sampleRate };
 }
 
-/** 조각 하나의 소리. where 는 0~1 사이의 위치. */
+/** 조각 하나의 소리. where 는 0~1 사이의 위치. 다음 소리와 겹치도록 소리 간격의 2.2배만큼 울리고, 끝은 서서히 줄인다. */
 export function blip(where: number) {
   if (!ac || volume === 0 || ac.currentTime - last < 0.045) return;
-  const t = (last = ac.currentTime);
-  const dur = clip ? 0.09 : 0.07;
+  const t = ac.currentTime;
+  const ring = Math.min(0.75, Math.max(0.12, (t - last) * 2.2));
+  const dur = clip ? Math.min(ring, clip.len * 0.6) : ring;
+  last = t;
   const env = ac.createGain();
   env.gain.setValueAtTime(0, t);
-  env.gain.linearRampToValueAtTime(clip ? 0.75 : 0.18, t + 0.008);
+  env.gain.linearRampToValueAtTime(clip ? 0.6 : 0.15, t + 0.008);
+  env.gain.setValueAtTime(clip ? 0.6 : 0.15, t + dur * 0.5);
   env.gain.linearRampToValueAtTime(0, t + dur);
   env.connect(master);
   if (clip) {
